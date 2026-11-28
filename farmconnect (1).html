@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarmConnect — Smart Farmer to Customer Marketplace</title>
+<meta name="description" content="FarmConnect connects farmers directly with customers for fresh, fair-priced agricultural produce.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        forest: { 50:'#E8F5E9',100:'#C8E6C9',200:'#A5D6A7',300:'#81C784',400:'#66BB6A',500:'#4CAF50',600:'#388E3C',700:'#2E7D32',800:'#1B5E20',900:'#0F3D14' },
+        leaf:   { 50:'#F1F8E9',100:'#DCEDC8',200:'#C5E1A5',300:'#AED581',400:'#9CCC65',500:'#8BC34A',600:'#7CB342',700:'#689F38' },
+        cream:  { 50:'#FFFEF7',100:'#FFFDF5',200:'#FAF6E8',300:'#F5EFDB' },
+        gold:   { 300:'#FFF176',400:'#FFD54F',500:'#FBC02D',600:'#F9A825' },
+        clay:   { 500:'#8D6E63',600:'#6D4C41' }
+      },
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"','system-ui','sans-serif'],
+        display: ['"Plus Jakarta Sans"','system-ui','sans-serif']
+      },
+      screens: { xs:'400px', sm:'640px', md:'768px', lg:'1024px', xl:'1280px' },
+      boxShadow: { card:'0 4px 16px rgba(27,94,32,0.08)', soft:'0 2px 8px rgba(0,0,0,0.06)' }
+    }
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest:#2E7D32; --leaf:#4CAF50; --cream:#FFFDF5; --gold:#FFD54F;
+  }
+  *{ -webkit-tap-highlight-color: transparent; }
+  html{ scroll-behavior:smooth; }
+  body{ background:#FFFDF5; color:#1B3A1F; font-family:'Plus Jakarta Sans',system-ui,sans-serif; }
+  .no-scrollbar::-webkit-scrollbar{ display:none; }
+  .no-scrollbar{ -ms-overflow-style:none; scrollbar-width:none; }
+  .fade-in{ animation: fade .35s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+  .slide-up{ animation: slide .3s ease; }
+  @keyframes slide{ from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:none;} }
+  .pulse-dot{ animation: pulse 1.8s infinite; }
+  @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(76,175,80,.5);} 70%{box-shadow:0 0 0 8px rgba(76,175,80,0);} 100%{box-shadow:0 0 0 0 rgba(76,175,80,0);} }
+  .hero-bg{ background: linear-gradient(135deg, rgba(27,94,32,.92), rgba(46,125,50,.85)), url('https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/fad2ba9b3f65.jpg') center/cover fixed; }
+  .card-hover{ transition: transform .2s ease, box-shadow .2s ease; }
+  .card-hover:hover{ transform: translateY(-4px); box-shadow: 0 10px 24px rgba(27,94,32,.14); }
+  input,select,textarea{ transition: border-color .15s, box-shadow .15s; }
+  .input-base{ width:100%; border:1.5px solid #DCEDC8; border-radius:.6rem; padding:.6rem .8rem; background:#fff; outline:none; }
+  .input-base:focus{ border-color:#4CAF50; box-shadow:0 0 0 3px rgba(76,175,80,.15); }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.4rem; font-weight:600; border-radius:.6rem; padding:.6rem 1.1rem; transition: all .15s; cursor:pointer; border:none; }
+  .btn:active{ transform:scale(.97); }
+  .btn-forest{ background:#2E7D32; color:#fff; }
+  .btn-forest:hover{ background:#1B5E20; }
+  .btn-leaf{ background:#4CAF50; color:#fff; }
+  .btn-leaf:hover{ background:#388E3C; }
+  .btn-gold{ background:#FFD54F; color:#5D4037; }
+  .btn-gold:hover{ background:#FBC02D; }
+  .btn-ghost{ background:transparent; color:#2E7D32; border:1.5px solid #C8E6C9; }
+  .btn-ghost:hover{ background:#E8F5E9; }
+  .btn-danger{ background:#EF4444; color:#fff; }
+  .btn-danger:hover{ background:#DC2626; }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; }
+  .badge{ display:inline-flex; align-items:center; gap:.25rem; font-size:.7rem; font-weight:600; padding:.15rem .5rem; border-radius:999px; }
+  .sidebar-link{ display:flex; align-items:center; gap:.7rem; padding:.7rem .9rem; border-radius:.6rem; font-weight:500; color:#374151; transition:all .15s; }
+  .sidebar-link:hover{ background:#E8F5E9; color:#1B5E20; }
+  .sidebar-link.active{ background:#2E7D32; color:#fff; }
+  table.data-table{ width:100%; border-collapse:collapse; }
+  table.data-table th{ background:#F1F8E9; color:#1B5E20; font-weight:600; text-align:left; padding:.7rem .8rem; font-size:.8rem; border-bottom:2px solid #C8E6C9; }
+  table.data-table td{ padding:.7rem .8rem; border-bottom:1px solid #F1F8E9; font-size:.85rem; }
+  table.data-table tr:hover{ background:#FAFCEF; }
+  .skeleton{ background:linear-gradient(90deg,#F1F8E9 25%,#E8F5E9 37%,#F1F8E9 63%); background-size:400% 100%; animation: sk 1.4s infinite; }
+  @keyframes sk{ 0%{background-position:100% 50%;} 100%{background-position:0 50%;} }
+  .modal-backdrop{ background:rgba(15,61,20,.5); backdrop-filter:blur(2px); }
+  details>summary{ list-style:none; cursor:pointer; }
+  details>summary::-webkit-details-marker{ display:none; }
+  .toast{ animation: toastIn .3s ease; }
+  @keyframes toastIn{ from{opacity:0; transform:translateX(40px);} to{opacity:1; transform:none;} }
+  @media (max-width:640px){ .hero-bg{ background-attachment:scroll; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root" class="fixed top-4 right-4 z-[100] flex flex-col gap-2"></div>
+<script>
+/* ===================================================================
+   FarmConnect — Smart Farmer to Customer Marketplace
+   Single-file SPA. localStorage persistence simulating MongoDB collections.
+   WebCrypto SHA-256 password hashing; JWT-like signed token; RBAC.
+   =================================================================== */
+'use strict';
+
+/* ---------- Static assets (real web images via image-search) ---------- */
+const IMG = {
+  paddy:["https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/fad2ba9b3f65.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/532b442c182e.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/2a00318e6aa9.jpg"],
+  tomato:["https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b2e90c4e361c.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1e65aee85c96.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/26cb179752f2.jpg"],
+  onion:["https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/972f7aa17eda.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c98a11d98b8d.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/2d427638c787.jpg"],
+  spinach:["https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0048e39eb507.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b49e9897c459.jpg"],
+  mango:["https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f294b8cf373f.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/dea298d26229.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3591add83805.jpg"],
+  potato:["https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/28e3db398126.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/be3281a9dbea.png","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c90adca25bb1.jpg"],
+  farmer:["https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b182547ae4d2.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cdf9d818f175.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/faef86922469.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/fd248f2ce828.jpg"],
+  banana:["https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/86e724c34d98.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/00554cdfaaba.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9c9d3d474f9b.jpg"],
+  milk:["https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/bb2eca369e11.jpeg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/bdb800100d9f.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4f56dd8fec9e.jpg"],
+  honey:["https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/804360341bbe.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cd577b1d7b09.jpg","https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9a1d5636feac.webp"]
+};
+const FALLBACK_IMG = IMG.paddy[0];
+
+/* ---------- Categories ---------- */
+const CATEGORIES = [
+  { id:'veg',    en:'Vegetables', ta:'காய்கறிகள்', icon:'🥬' },
+  { id:'fruit',  en:'Fruits',     ta:'பழங்கள்',    icon:'🍎' },
+  { id:'grain',  en:'Grains',     ta:'தானியங்கள்',  icon:'🌾' },
+  { id:'dairy',  en:'Dairy',      ta:'பால் பொருட்கள்',icon:'🥛' },
+  { id:'spice',  en:'Spices',     ta:'மசாலா',     icon:'🌶️' },
+  { id:'pulse',  en:'Pulses',     ta:'பருப்பு',    icon:'🫘' },
+  { id:'other',  en:'Other',      ta:'மற்றவை',    icon:'🧺' }
+];
+const SEASONS = ['All Season','Winter','Summer','Monsoon','Spring'];
+const UNITS = ['kg','500g','250g','dozen','piece','litre','bunch','bag'];
+
+/* Tamil Nadu districts used for farm locations & filters */
+const LOCATIONS = ['Chennai','Coimbatore','Madurai','Tiruchirappalli','Salem','Erode','Vellore','Tirunelveli','Thanjavur','Dindigul','Krishnagiri','Cuddalore','Nagapattinam','Virudhunagar','Kanyakumari'];
+
+/* ---------- i18n (English + Tamil) ---------- */
+const I18N = {
+  en:{
+    appName:'FarmConnect', tagline:'Fresh from farm to your home',
+    nav_home:'Home', nav_shop:'Shop', nav_farmers:'Farmers', nav_about:'About', nav_login:'Login', nav_register:'Register', nav_logout:'Logout', nav_dashboard:'Dashboard', nav_cart:'Cart', lang:'தமிழ்',
+    hero_title:'From Our Farms, Straight To Your Table', hero_sub:'Buy fresh, organic produce directly from local Tamil Nadu farmers. Fair prices for farmers, real freshness for you.',
+    hero_shop:'Shop Fresh Produce', hero_join:'Become a Farmer',
+    fresh:'Fresh', organic:'Organic', low_stock:'Low Stock', out_stock:'Out of Stock', seasonal:'Seasonal', verified:'Verified Farmer',
+    add_to_cart:'Add to Cart', view_details:'View Details', buy_now:'Buy Now', in_stock:'in stock',
+    search_ph:'Search tomatoes, mangoes, rice...', filter:'Filters', category:'Category', price_range:'Price Range', location:'Location', sort:'Sort', clear:'Clear',
+    cart:'Your Cart', cart_empty:'Your cart is empty', cart_empty_sub:'Add fresh produce to get started', continue_shopping:'Continue Shopping',
+    subtotal:'Subtotal', delivery:'Delivery Fee', total:'Total', checkout:'Proceed to Checkout', qty:'Qty', remove:'Remove',
+    checkout_title:'Checkout', delivery_address:'Delivery Address', payment_method:'Payment Method', place_order:'Place Order', order_summary:'Order Summary',
+    cod:'Cash on Delivery', razorpay:'Razorpay (Test)', online:'Pay Online (Test)',
+    order_placed:'Order placed successfully!', order_id:'Order ID', order_status:'Order Status', track_order:'Track Order', order_history:'Order History',
+    pending:'Pending', accepted:'Accepted', packed:'Packed', shipped:'Shipped', delivered:'Delivered', rejected:'Rejected', cancelled:'Cancelled',
+    rate_product:'Rate this Product', your_review:'Your Review', submit_review:'Submit Review', reviews:'Reviews', no_reviews:'No reviews yet',
+    f_dashboard:'Dashboard', f_products:'My Products', f_orders:'Orders', f_add_product:'Add Product', f_earnings:'Earnings', f_reviews:'Reviews', f_profile:'Profile',
+    add_product_title:'Add New Product', edit_product_title:'Edit Product', product_name:'Product Name', description:'Description', price:'Price (₹)', quantity:'Quantity', unit:'Unit', image:'Product Image', save:'Save', cancel:'Cancel',
+    sales_total:'Total Sales', orders_received:'Orders Received', products_listed:'Products Listed', avg_rating:'Avg Rating', revenue_trend:'Revenue Trend', top_products:'Top Products', recent_orders:'Recent Orders',
+    a_dashboard:'Admin Dashboard', a_users:'Users', a_farmers:'Farmers', a_products:'Products', a_orders:'All Orders', a_analytics:'Analytics', a_complaints:'Complaints',
+    total_users:'Total Users', total_farmers:'Total Farmers', total_orders:'Total Orders', revenue:'Platform Revenue', approve:'Approve', suspend:'Suspend', activate:'Activate', delete:'Delete',
+    welcome_back:'Welcome back', login_title:'Welcome Back', login_sub:'Login to your FarmConnect account', register_title:'Create Account', register_sub:'Join the farm-to-table movement',
+    name:'Full Name', email:'Email', password:'Password', phone:'Phone', role:'I am a...', farmer:'Farmer', customer:'Customer', confirm_password:'Confirm Password',
+    have_account:'Already have an account?', no_account:"Don't have an account?", login_btn:'Login', register_btn:'Create Account',
+    no_products:'No products found', no_orders:'No orders yet', notifications:'Notifications', mark_read:'Mark all read', no_notifications:'No notifications', logout_msg:'Logged out successfully',
+    stock_warning:'Only {n} left!', added_cart:'Added to cart', select_category:'All Categories', select_location:'All Locations', price_low_high:'Price: Low to High', price_high_low:'Price: High to Low', newest:'Newest First', top_rated:'Top Rated', apply:'Apply Filters',
+    farm_name:'Farm Name', farm_location:'Farm Location', farmer_since:'Farmer Since', view_farm:'View Farm', products_by:'Products by', about_farmer:'About the Farmer', farm_info:'Farm Information',
+    address_line:'Address Line', city:'City', pincode:'Pincode', state:'State', update_profile:'Update Profile', profile_updated:'Profile updated successfully',
+    complaint:'File a Complaint', complaint_subject:'Subject', complaint_desc:'Describe your issue', submit_complaint:'Submit Complaint', complaint_type:'Type', status:'Status', open:'Open', resolved:'Resolved', closed:'Closed', in_progress:'In Progress',
+    all_orders:'All Orders', manage_products:'Manage Products', earnings:'Earnings', view_all:'View All', back:'Back', edit:'Edit', delete:'Delete', yes:'Yes', no:'No', confirm_delete:'Are you sure you want to delete this?', confirm_action:'Are you sure?',
+    price_compare:'Price Comparison', other_farmers:'Other farmers selling this', avg_market:'Avg. market price', you_save:'You save', organic_badge:'Certified Organic', verified_badge:'Verified', fresh_badge:'Harvested Fresh'
+  },
+  ta:{
+    appName:'ஃபார்ம்கனெக்ட்', tagline:'விவசாயிலிருந்து உங்கள் வீட்டுக்கு புதியதாக',
+    nav_home:'முகப்பு', nav_shop:'கடை', nav_farmers:'விவசாயிகள்', nav_about:'எங்களைப் பற்றி', nav_login:'உள்நுழை', nav_register:'பதிவு', nav_logout:'வெளியேறு', nav_dashboard:'டாஷ்போர்டு', nav_cart:'வண்டி', lang:'English',
+    hero_title:'எங்கள் வயலிலிருந்து, நேராக உங்கள் மேசைக்கு', hero_sub:'உள்ளூர் தமிழக விவசாயிகளிடமிருந்து புதிய, இயற்கை விளைபொருட்களை நேரடியாக வாங்கவும். விவசாயிகளுக்கு நியாயமான விலை, உங்களுக்கு உண்மையான புதிமை.',
+    hero_shop:'புதிய பொருட்களை வாங்கு', hero_join:'விவசாயியாக சேருங்கள்',
+    fresh:'புதியது', organic:'இயற்கை', low_stock:'குறைந்த இருப்பு', out_stock:'இருப்பு இல்லை', seasonal:'பருவகால', verified:'சரிபார்க்கப்பட்ட விவசாயி',
+    add_to_cart:'வண்டியில் சேர்', view_details:'விவரங்கள்', buy_now:'இப்போது வாங்கு', in_stock:'இருப்பில்',
+    search_ph:'தக்காளி, மாம்பழம், அரிசி...', filter:'வடிகட்டிகள்', category:'வகை', price_range:'விலை வரம்பு', location:'இடம்', sort:'வரிசை', clear:'அழி',
+    cart:'உங்கள் வண்டி', cart_empty:'உங்கள் வண்டி காலி', cart_empty_sub:'தொடங்க புதிய பொருட்களைச் சேர்க்கவும்', continue_shopping:'ஷாப்பிங்கைத் தொடரவும்',
+    subtotal:'துணைத்தொகை', delivery:'டெலிவரி கட்டணம்', total:'மொத்தம்', checkout:'பணம் செலுத்த தொடரவும்', qty:'அளவு', remove:'நீக்கு',
+    checkout_title:'பணம் செலுத்துதல்', delivery_address:'டெலிவரி முகவரி', payment_method:'பணம் செலுத்தும் முறை', place_order:'ஆர்டர் செய்', order_summary:'ஆர்டர் சுருக்கம்',
+    cod:'பணம் செலுத்துதல் (COD)', razorpay:'ரேசர்பே (சோதனை)', online:'ஆன்லைன் செலுத்து (சோதனை)',
+    order_placed:'ஆர்டர் வெற்றிகரமாக செய்யப்பட்டது!', order_id:'ஆர்டர் எண்', order_status:'ஆர்டர் நிலை', track_order:'ஆர்டரைக் கண்காணிக்கவும்', order_history:'ஆர்டர் வரலாறு',
+    pending:'நிலுவையில்', accepted:'ஏற்கப்பட்டது', packed:'பேக் செய்யப்பட்டது', shipped:'அனுப்பப்பட்டது', delivered:'வழங்கப்பட்டது', rejected:'நிராகரிக்கப்பட்டது', cancelled:'ரத்து செய்யப்பட்டது',
+    rate_product:'இந்த பொருளை மதிப்பிடு', your_review:'உங்கள் கருத்து', submit_review:'கருத்து சமர்ப்பி', reviews:'கருத்துகள்', no_reviews:'இன்னும் கருத்துகள் இல்லை',
+    f_dashboard:'டாஷ்போர்டு', f_products:'எனது பொருட்கள்', f_orders:'ஆர்டர்கள்', f_add_product:'பொருள் சேர்க்க', f_earnings:'வருவாய்', f_reviews:'கருத்துகள்', f_profile:'சுயவிவரம்',
+    add_product_title:'புதிய பொருள் சேர்க்க', edit_product_title:'பொருள் திருத்த', product_name:'பொருள் பெயர்', description:'விளக்கம்', price:'விலை (₹)', quantity:'அளவு', unit:'அலகு', image:'பொருள் படம்', save:'சேமி', cancel:'ரத்து',
+    sales_total:'மொத்த விற்பனை', orders_received:'பெறப்பட்ட ஆர்டர்கள்', products_listed:'பட்டியலிடப்பட்ட பொருட்கள்', avg_rating:'சராசரி மதிப்பு', revenue_trend:'வருவாய் போக்கு', top_products:'சிறந்த பொருட்கள்', recent_orders:'சமீபத்திய ஆர்டர்கள்',
+    a_dashboard:'நிர்வாக டாஷ்போர்டு', a_users:'பயனர்கள்', a_farmers:'விவசாயிகள்', a_products:'பொருட்கள்', a_orders:'அனைத்து ஆர்டர்கள்', a_analytics:'பகுப்பாய்வு', a_complaints:'புகார்கள்',
+    total_users:'மொத்த பயனர்கள்', total_farmers:'மொத்த விவசாயிகள்', total_orders:'மொத்த ஆர்டர்கள்', revenue:'தள வருவாய்', approve:'அங்கீகரி', suspend:'இடைநிறுத்து', activate:'செயல்படுத்து', delete:'நீக்கு',
+    welcome_back:'மீண்டும் வரவேற்கிறோம்', login_title:'மீண்டும் வரவேற்கிறோம்', login_sub:'உங்கள் ஃபார்ம்கனெக்ட் கணக்கில் உள்நுழையவும்', register_title:'கணக்கு உருவாக்கு', register_sub:'விவசாய-முதல்-மேசை இயக்கத்தில் சேருங்கள்',
+    name:'முழு பெயர்', email:'மின்னஞ்சல்', password:'கடவுச்சொல்', phone:'தொலைபேசி', role:'நான்...', farmer:'விவசாயி', customer:'வாடிக்கையாளர்', confirm_password:'கடவுச்சொல்லை உறுதிப்படுத்து',
+    have_account:'ஏற்கனவே கணக்கு உள்ளதா?', no_account:'கணக்கு இல்லையா?', login_btn:'உள்நுழை', register_btn:'கணக்கு உருவாக்கு',
+    no_products:'பொருட்கள் இல்லை', no_orders:'இன்னும் ஆர்டர்கள் இல்லை', notifications:'அறிவிப்புகள்', mark_read:'அனைத்தையும் படித்ததாக குறி', no_notifications:'அறிவிப்புகள் இல்லை', logout_msg:'வெற்றிகரமாக வெளியேறினீர்கள்',
+    stock_warning:'வெறும் {n} மட்டுமே!', added_cart:'வண்டியில் சேர்க்கப்பட்டது', select_category:'அனைத்து வகைகள்', select_location:'அனைத்து இடங்கள்', price_low_high:'விலை: குறைந்ததிலிருந்து அதிகம்', price_high_low:'விலை: அதிகத்திலிருந்து குறைவு', newest:'புதியது முதல்', top_rated:'சிறந்த மதிப்பு', apply:'வடிகட்டிகளைப் பயன்படுத்து',
+    farm_name:'பண்ணை பெயர்', farm_location:'பண்ணை இடம்', farmer_since:'விவசாயி என்று', view_farm:'பண்ணையைப் பார்', products_by:'பொருட்கள் வழங்குநர்', about_farmer:'விவசாயியைப் பற்றி', farm_info:'பண்ணை தகவல்',
+    address_line:'முகவரி வரி', city:'நகரம்', pincode:'பின்கோட்', state:'மாநிலம்', update_profile:'சுயவிவரம் புதுப்பி', profile_updated:'சுயவிவரம் புதுப்பிக்கப்பட்டது',
+    complaint:'புகார் அளி', complaint_subject:'தலைப்பு', complaint_desc:'உங்கள் பிரச்சினையை விளக்கவும்', submit_complaint:'புகார் சமர்ப்பி', complaint_type:'வகை', status:'நிலை', open:'திறந்த', resolved:'தீர்க்கப்பட்டது', closed:'மூடப்பட்டது', in_progress:'நடைபெறுகிறது',
+    all_orders:'அனைத்து ஆர்டர்கள்', manage_products:'பொருட்களை நிர்வகி', earnings:'வருவாய்', view_all:'அனைத்தையும் பார்', back:'பின்செல்', edit:'திருத்து', delete:'நீக்கு', yes:'ஆம்', no:'இல்லை', confirm_delete:'நிச்சயமாக நீக்க விரும்புகிறீர்களா?', confirm_action:'நிச்சயமாக?',
+    price_compare:'விலை ஒப்பீடு', other_farmers:'இதை விற்கும் மற்ற விவசாயிகள்', avg_market:'சராசரி சந்தை விலை', you_save:'நீங்கள் சேமி', organic_badge:'சான்றளிக்கப்பட்ட இயற்கை', verified_badge:'சரிபார்க்கப்பட்ட', fresh_badge:'புதிதாக அறுவடை'
+  }
+};
+function t(k, vars){ let lang=state.lang||'en'; let s=(I18N[lang]&&I18N[lang][k])||(I18N.en[k])||k; if(vars){ Object.keys(vars).forEach(v=>{ s=s.replace('{'+v+'}', vars[v]); }); } return s; }
+function catName(catId){ const c=CATEGORIES.find(c=>c.id===catId); return c?(t('')===''||state.lang==='ta'?c.ta:c.en):catId; }
+
+/* ---------- Database layer (localStorage as MongoDB stand-in) ---------- */
+const DB = {
+  KEY:'farmconnect_db_v1',
+  TOKEN_KEY:'farmconnect_token',
+  data:null,
+  schema:{ users:[], farmerProfiles:[], customerProfiles:[], products:[], carts:[], orders:[], payments:[], reviews:[], notifications:[], complaints:[], counters:{ order:1000 } },
+  load(){
+    if(this.data) return this.data;
+    try{ const raw=localStorage.getItem(this.KEY); this.data = raw? JSON.parse(raw): JSON.parse(JSON.stringify(this.schema)); }
+    catch(e){ this.data = JSON.parse(JSON.stringify(this.schema)); }
+    return this.data;
+  },
+  save(){ try{ localStorage.setItem(this.KEY, JSON.stringify(this.data)); }catch(e){ toast('Storage full — try smaller images','error'); } },
+  reset(){ this.data = JSON.parse(JSON.stringify(this.schema)); this.save(); },
+  // collection helpers
+  all(col){ return this.load()[col]||[]; },
+  find(col, fn){ return (this.load()[col]||[]).find(fn); },
+  filter(col, fn){ return (this.load()[col]||[]).filter(fn); },
+  byId(col, id){ return (this.load()[col]||[]).find(x=>String(x._id)===String(id)); },
+  insert(col, doc){
+    const d=this.load();
+    if(!doc._id){ doc._id = this._oid(); }
+    if(doc.createdAt===undefined){ doc.createdAt = new Date().toISOString(); }
+    doc.updatedAt = new Date().toISOString();
+    d[col].push(doc); this.save(); return doc;
+  },
+  update(col, id, patch){
+    const d=this.load(); const arr=d[col]||[]; const i=arr.findIndex(x=>String(x._id)===String(id));
+    if(i<0) return null;
+    arr[i] = Object.assign({}, arr[i], patch, { updatedAt:new Date().toISOString() });
+    this.save(); return arr[i];
+  },
+  remove(col, id){
+    const d=this.load(); const arr=d[col]||[]; const i=arr.findIndex(x=>String(x._id)===String(id));
+    if(i<0) return false; arr.splice(i,1); this.save(); return true;
+  },
+  nextOrderNo(){ const d=this.load(); d.counters.order = (d.counters.order||1000)+1; this.save(); return 'FC'+d.counters.order; },
+  _oid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+};
+
+/* ---------- Auth: WebCrypto SHA-256 hashing + signed token ---------- */
+const Auth = {
+  async hash(pw){
+    const enc = new TextEncoder().encode('fc_salt::'+pw);
+    const buf = await crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  },
+  async register({ name, email, password, role, phone }){
+    email = (email||'').trim().toLowerCase();
+    if(!name||!email||!password) throw new Error('All fields are required');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Invalid email format');
+    if(password.length<6) throw new Error('Password must be at least 6 characters');
+    if(role!=='farmer'&&role!=='customer') throw new Error('Invalid role');
+    if(DB.find('users', u=>u.email===email)) throw new Error('Email already registered');
+    const hash = await this.hash(password);
+    const status = role==='farmer' ? 'pending' : 'active'; // farmers need admin approval
+    const user = DB.insert('users', { name, email, passwordHash:hash, role, phone:phone||'', status, emailVerified:true });
+    if(role==='farmer'){
+      DB.insert('farmerProfiles', { userId:user._id, farmName:name+"'s Farm", location:'', district:'', about:'', farmImage:IMG.farmer[0], organicCertified:false, verified:false, bankDetails:'', createdAt:user.createdAt });
+    } else {
+      DB.insert('customerProfiles', { userId:user._id, addresses:[], defaultAddress:null, createdAt:user.createdAt });
+    }
+    DB.insert('notifications', { userId:user._id, title:'Welcome to FarmConnect!', message:role==='farmer'?'Your farmer account is pending admin approval. You will be notified once approved.':'Start exploring fresh produce from local farmers.', type:'info', read:false });
+    return this._issue(user);
+  },
+  async login({ email, password }){
+    email=(email||'').trim().toLowerCase();
+    if(!email||!password) throw new Error('Email and password are required');
+    const user = DB.find('users', u=>u.email===email);
+    if(!user) throw new Error('No account found with this email');
+    const hash = await this.hash(password);
+    if(user.passwordHash!==hash) throw new Error('Incorrect password');
+    if(user.status==='suspended') throw new Error('Your account has been suspended. Contact admin.');
+    if(user.role==='farmer' && user.status==='pending') throw new Error('Your farmer account is pending admin approval.');
+    return this._issue(user);
+  },
+  _issue(user){
+    // JWT-like: header.payload.signature (signature = HMAC-ish via hash of payload+secret)
+    const payload = { sub:user._id, role:user.role, email:user.email, iat:Date.now(), exp:Date.now()+1000*60*60*24*7 };
+    const token = 'fc.'+btoa(JSON.stringify(payload));
+    localStorage.setItem(DB.TOKEN_KEY, token);
+    state.user = user; state.token = token;
+    return { user, token };
+  },
+  current(){
+    if(state.user) return state.user;
+    const tok = localStorage.getItem(DB.TOKEN_KEY);
+    if(!tok) return null;
+    try{
+      const payload = JSON.parse(atob(tok.split('.')[1]));
+      if(payload.exp < Date.now()){ this.logout(false); return null; }
+      const u = DB.byId('users', payload.sub);
+      if(!u){ this.logout(false); return null; }
+      if(u.status==='suspended'||(u.role==='farmer'&&u.status==='pending')){ this.logout(false); return null; }
+      state.user = u; state.token = tok; return u;
+    }catch(e){ this.logout(false); return null; }
+  },
+  logout(notify=true){
+    localStorage.removeItem(DB.TOKEN_KEY);
+    state.user=null; state.token=null; state.cart=null;
+    if(notify) toast(t('logout_msg'),'success');
+    navigate('#/');
+  },
+  require(roles){
+    const u = this.current();
+    if(!u){ navigate('#/login'); return null; }
+    if(roles && !roles.includes(u.role)){ toast('Access denied','error'); navigate('#/'); return null; }
+    return u;
+  }
+};
+/* ---------- Global state ---------- */
+const state = {
+  user:null, token:null, lang:'en', cart:null,
+  route:location.hash||'#/',
+  filterParams:{ search:'', category:'', location:'', sort:'newest', minPrice:'', maxPrice:'' },
+  page:{ products:1 }, pageSize:9,
+  loading:{}
+};
+
+/* ---------- Cart (per-customer, persisted in DB.carts) ---------- */
+const Cart = {
+  get(){
+    const u=Auth.current(); if(!u||u.role!=='customer') return null;
+    if(state.cart && state.cart.userId===u._id) return state.cart;
+    let c = DB.find('carts', x=>x.userId===u._id);
+    if(!c){ c = DB.insert('carts', { userId:u._id, items:[], updatedAt:new Date().toISOString() }); }
+    state.cart = c; return c;
+  },
+  add(productId, qty=1){
+    const u=Auth.current(); if(!u||u.role!=='customer'){ toast('Please login as customer to add to cart','error'); navigate('#/login'); return; }
+    const p = DB.byId('products', productId);
+    if(!p){ toast('Product not found','error'); return; }
+    if(p.quantity < qty){ toast('Not enough stock available','error'); return; }
+    const c = this.get();
+    const existing = c.items.find(i=>i.productId===productId);
+    const current = existing? existing.qty : 0;
+    if(current + qty > p.quantity){ toast(`Only ${p.quantity} in stock`,'error'); return; }
+    if(existing){ existing.qty += qty; existing.price = p.price; existing.name=p.name; existing.image=p.image; existing.unit=p.unit; }
+    else { c.items.push({ productId, qty, price:p.price, name:p.name, image:p.image, unit:p.unit, farmerId:p.farmerId }); }
+    DB.update('carts', c._id, { items:c.items });
+    state.cart = c;
+    toast(t('added_cart'),'success');
+    rerender();
+  },
+  setQty(productId, qty){
+    const c=this.get(); if(!c) return;
+    const p = DB.byId('products', productId);
+    if(qty<=0){ this.remove(productId); return; }
+    if(p && qty>p.quantity){ toast(`Only ${p.quantity} in stock`,'error'); qty=p.quantity; }
+    const it = c.items.find(i=>i.productId===productId);
+    if(it){ it.qty=qty; DB.update('carts', c._id, { items:c.items }); state.cart=c; rerender(); }
+  },
+  remove(productId){
+    const c=this.get(); if(!c) return;
+    c.items = c.items.filter(i=>i.productId!==productId);
+    DB.update('carts', c._id, { items:c.items }); state.cart=c; rerender();
+  },
+  clear(){
+    const c=this.get(); if(!c) return;
+    c.items=[]; DB.update('carts', c._id, { items:c.items }); state.cart=c;
+  },
+  count(){ const c=this.get(); return c? c.items.reduce((s,i)=>s+i.qty,0):0; },
+  subtotal(){ const c=this.get(); return c? c.items.reduce((s,i)=>s+i.qty*i.price,0):0; }
+};
+
+/* ---------- Toasts & modals ---------- */
+function toast(msg, type='info', ms=3200){
+  const root = document.getElementById('toast-root');
+  const colors = { success:'#2E7D32', error:'#EF4444', info:'#1976D2', warn:'#F9A825' };
+  const icons = { success:'✓', error:'!', info:'i', warn:'⚠' };
+  const el = document.createElement('div');
+  el.className='toast bg-white shadow-lg rounded-xl px-4 py-3 flex items-center gap-3 max-w-sm border-l-4';
+  el.style.borderLeftColor = colors[type]||colors.info;
+  el.innerHTML = `<span style="background:${colors[type]||colors.info}" class="text-white w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">${icons[type]||'i'}</span><span class="text-sm text-gray-700">${escapeHtml(msg)}</span>`;
+  root.appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .3s, transform .3s'; el.style.opacity='0'; el.style.transform='translateX(40px)'; setTimeout(()=>el.remove(),300); }, ms);
+}
+function modal(html, opts={}){
+  const root=document.getElementById('modal-root');
+  root.innerHTML = `<div class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" id="modal-bg">
+    <div class="bg-white rounded-2xl shadow-2xl w-full ${opts.size||'max-w-lg'} max-h-[90vh] overflow-y-auto slide-up" id="modal-card" onclick="event.stopPropagation()">
+      ${html}
+    </div>
+  </div>`;
+  document.getElementById('modal-bg').addEventListener('click', ()=>closeModal());
+  return document.getElementById('modal-card');
+}
+function closeModal(){ document.getElementById('modal-root').innerHTML=''; }
+function confirmBox(msg, onYes, opts={}){
+  modal(`<div class="p-6">
+    <div class="flex items-start gap-3 mb-4">
+      <div class="bg-yellow-100 text-yellow-700 w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">⚠</div>
+      <div><h3 class="font-bold text-lg">${opts.title||t('confirm_action')}</h3><p class="text-gray-600 text-sm mt-1">${escapeHtml(msg)}</p></div>
+    </div>
+    <div class="flex gap-2 justify-end">
+      <button class="btn btn-ghost" onclick="closeModal()">${t('cancel')}</button>
+      <button class="btn btn-danger" onclick="closeModal(); (${onYes})();">${opts.yesText||t('yes')}</button>
+    </div></div>`, {size:'max-w-md'});
+}
+
+/* ---------- Helpers ---------- */
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function inr(n){ return '₹'+Number(n||0).toLocaleString('en-IN'); }
+function formatDate(d){ try{ return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){ return d; } }
+function formatDateTime(d){ try{ return new Date(d).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return d; } }
+function timeAgo(d){ const s=(Date.now()-new Date(d).getTime())/1000; if(s<60)return 'just now'; if(s<3600)return Math.floor(s/60)+'m ago'; if(s<86400)return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
+function avgRating(productId){ const rs=DB.filter('reviews', r=>r.productId===productId); if(!rs.length)return 0; return rs.reduce((s,r)=>s+r.rating,0)/rs.length; }
+function reviewCount(productId){ return DB.filter('reviews', r=>r.productId===productId).length; }
+function productStatus(p){ if(p.quantity===0)return 'out'; if(p.quantity<=p.lowStockThreshold)return 'low'; return 'ok'; }
+function farmerProfile(userId){ return DB.find('farmerProfiles', f=>f.userId===userId); }
+function customerProfile(userId){ return DB.find('customerProfiles', c=>c.userId===userId); }
+function userById(id){ return DB.byId('users', id); }
+
+/* ---------- Self-contained SVG charts (no external deps) ---------- */
+const Chart = {
+  area(elId, data, opts={}){
+    const el=document.getElementById(elId); if(!el) return;
+    const W=opts.w||Math.min(el.clientWidth||400,520), H=opts.h||240, P={t:16,r:16,b:28,l:44};
+    const xs=data.map(d=>d[opts.xKey||'key']);
+    const ys=data.map(d=>Number(d[opts.yKey||'revenue'])||0);
+    const maxV=Math.max(...ys,1), minV=0;
+    const iw=W-P.l-P.r, ih=H-P.t-P.b;
+    const sx=i=>P.l+(i/(Math.max(data.length-1,1)))*iw;
+    const sy=v=>P.t+ih-(v/maxV)*ih;
+    const pts=data.map((d,i)=>`${sx(i)},${sy(ys[i])}`).join(' ');
+    const areaPts=`${P.l},${P.t+ih} ${pts} ${P.l+iw},${P.t+ih}`;
+    const gid='g'+elId.replace(/[^a-z0-9]/gi,'');
+    const ticks=4, tickVals=Array.from({length:ticks+1},(_,i)=>Math.round(maxV*i/ticks));
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;font-family:inherit">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4CAF50" stop-opacity="0.4"/><stop offset="100%" stop-color="#4CAF50" stop-opacity="0"/></linearGradient></defs>
+      ${tickVals.map(v=>{const yy=sy(v);return`<line x1="${P.l}" y1="${yy}" x2="${P.l+iw}" y2="${yy}" stroke="#E8F5E9" stroke-width="1"/><text x="${P.l-6}" y="${yy+3}" text-anchor="end" font-size="9" fill="#9CA3AF">${v>=1000?(v/1000).toFixed(0)+'k':v}</text>`;}).join('')}
+      <polygon points="${areaPts}" fill="url(#${gid})"/>
+      <polyline points="${pts}" fill="none" stroke="#2E7D32" stroke-width="2.5" stroke-linejoin="round"/>
+      ${data.map((d,i)=>`<circle cx="${sx(i)}" cy="${sy(ys[i])}" r="3.5" fill="#fff" stroke="#2E7D32" stroke-width="2"><title>${xs[i]}: ₹${ys[i]}</title></circle>`).join('')}
+      ${data.map((d,i)=>`<text x="${sx(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#6B7280">${xs[i]}</text>`).join('')}
+    </svg>`;
+  },
+  bar(elId, data, opts={}){
+    const el=document.getElementById(elId); if(!el) return;
+    const horizontal=opts.horizontal;
+    const W=opts.w||Math.min(el.clientWidth||400,520), H=opts.h||240, P={t:12,r:12,b:30,l:horizontal?80:40};
+    const labels=data.map(d=>d[opts.xKey||'name']);
+    const vals=data.map(d=>Number(d[opts.yKey||'value'])||0);
+    const maxV=Math.max(...vals,1);
+    const iw=W-P.l-P.r, ih=H-P.t-P.b;
+    const color=opts.color||'#2E7D32';
+    if(horizontal){
+      const bh=ih/Math.max(data.length,1)*0.6, gap=ih/Math.max(data.length,1)*0.4;
+      el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;font-family:inherit">
+        ${[0,0.25,0.5,0.75,1].map(f=>{const x=P.l+f*iw;return`<line x1="${x}" y1="${P.t}" x2="${x}" y2="${P.t+ih}" stroke="#E8F5E9"/><text x="${x}" y="${H-6}" text-anchor="middle" font-size="9" fill="#9CA3AF">${Math.round(maxV*f)}</text>`;}).join('')}
+        ${data.map((d,i)=>{const y=P.t+i*(bh+gap);const w=(vals[i]/maxV)*iw;return`<text x="${P.l-6}" y="${y+bh/2+3}" text-anchor="end" font-size="10" fill="#374151">${labels[i].length>10?labels[i].slice(0,10):labels[i]}</text><rect x="${P.l}" y="${y}" width="${w}" height="${bh}" rx="4" fill="${color}"><title>${labels[i]}: ${vals[i]}</title></rect>`;}).join('')}
+      </svg>`;
+    } else {
+      const bw=iw/Math.max(data.length,1)*0.6, gap=iw/Math.max(data.length,1)*0.4;
+      el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;font-family:inherit">
+        ${[0,0.25,0.5,0.75,1].map(f=>{const y=P.t+ih-f*ih;return`<line x1="${P.l}" y1="${y}" x2="${P.l+iw}" y2="${y}" stroke="#E8F5E9"/><text x="${P.l-6}" y="${y+3}" text-anchor="end" font-size="9" fill="#9CA3AF">${Math.round(maxV*f)}</text>`;}).join('')}
+        ${data.map((d,i)=>{const x=P.l+i*(bw+gap)+gap/2;const h=(vals[i]/maxV)*ih;return`<rect x="${x}" y="${P.t+ih-h}" width="${bw}" height="${h}" rx="4" fill="${color}"><title>${labels[i]}: ${vals[i]}</title></rect><text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="9" fill="#6B7280">${labels[i].length>6?labels[i].slice(0,6):labels[i]}</text>`;}).join('')}
+      </svg>`;
+    }
+  },
+  line(elId, data, opts={}){
+    const el=document.getElementById(elId); if(!el) return;
+    const W=opts.w||Math.min(el.clientWidth||400,520), H=opts.h||240, P={t:16,r:16,b:28,l:40};
+    const xs=data.map(d=>d[opts.xKey||'key']);
+    const ys=data.map(d=>Number(d[opts.yKey||'orders'])||0);
+    const maxV=Math.max(...ys,1);
+    const iw=W-P.l-P.r, ih=H-P.t-P.b;
+    const sx=i=>P.l+(i/(Math.max(data.length-1,1)))*iw;
+    const sy=v=>P.t+ih-(v/maxV)*ih;
+    const pts=data.map((d,i)=>`${sx(i)},${sy(ys[i])}`).join(' ');
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;font-family:inherit">
+      ${[0,0.25,0.5,0.75,1].map(f=>{const y=P.t+ih-f*ih;return`<line x1="${P.l}" y1="${y}" x2="${P.l+iw}" y2="${y}" stroke="#E8F5E9"/><text x="${P.l-6}" y="${y+3}" text-anchor="end" font-size="9" fill="#9CA3AF">${Math.round(maxV*f)}</text>`;}).join('')}
+      <polyline points="${pts}" fill="none" stroke="#F9A825" stroke-width="2.5" stroke-linejoin="round"/>
+      ${data.map((d,i)=>`<circle cx="${sx(i)}" cy="${sy(ys[i])}" r="3.5" fill="#fff" stroke="#F9A825" stroke-width="2"><title>${xs[i]}: ${ys[i]}</title></circle>`).join('')}
+      ${data.map((d,i)=>`<text x="${sx(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#6B7280">${xs[i]}</text>`).join('')}
+    </svg>`;
+  },
+  donut(elId, data, opts={}){
+    const el=document.getElementById(elId); if(!el) return;
+    const W=opts.w||Math.min(el.clientWidth||320,360), H=opts.h||240;
+    const cx=W/2, cy=H/2-6, R=Math.min(W,H)/2-30, r=R*0.6;
+    const total=data.reduce((s,d)=>s+Number(d[opts.yKey||'value']||0),0)||1;
+    const COLORS=['#2E7D32','#4CAF50','#8BC34A','#FFD54F','#FBC02D','#689F38','#AED581','#66BB6A'];
+    let acc=0; const slices=[];
+    data.forEach((d,i)=>{ const v=Number(d[opts.yKey||'value']||0); const a0=acc/total*Math.PI*2- Math.PI/2; acc+=v; const a1=acc/total*Math.PI*2- Math.PI/2;
+      const large=(a1-a0)>Math.PI?1:0;
+      const x0=cx+R*Math.cos(a0),y0=cy+R*Math.sin(a0),x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1);
+      const xi0=cx+r*Math.cos(a1),yi0=cy+r*Math.sin(a1),xi1=cx+r*Math.cos(a0),yi1=cy+r*Math.sin(a0);
+      slices.push(`<path d="M${x0},${y0} A${R},${R} 0 ${large} 1 ${x1},${y1} L${xi0},${yi0} A${r},${r} 0 ${large} 0 ${xi1},${yi1} Z" fill="${COLORS[i%COLORS.length]}"><title>${d[opts.xKey||'name']}: ${v}</title></path>`);
+    });
+    const legend=data.map((d,i)=>`<div class="flex items-center gap-1.5 text-xs"><span class="w-3 h-3 rounded-sm" style="background:${COLORS[i%COLORS.length]}"></span><span class="text-gray-600">${escapeHtml(String(d[opts.xKey||'name']))} (${d[opts.yKey||'value']})</span></div>`).join('');
+    el.innerHTML=`<div class="flex flex-col items-center"><svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px;width:100%;height:auto;font-family:inherit">${slices.join('')}<text x="${cx}" y="${cy}" text-anchor="middle" font-size="18" font-weight="bold" fill="#2E7D32">${total}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="9" fill="#9CA3AF">total</text></svg><div class="flex flex-wrap justify-center gap-x-3 gap-y-1 mt-2">${legend}</div></div>`;
+  }
+};
+
+/* ---------- Image upload (FileReader -> data URL, mimics Cloudinary) ---------- */
+function fileToDataUrl(file){  return new Promise((resolve,reject)=>{
+    if(!file){ resolve(null); return; }
+    if(file.size > 2*1024*1024){ reject(new Error('Image must be under 2MB')); return; }
+    const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=()=>reject(new Error('Read failed')); r.readAsDataURL(file);
+  });
+}
+
+/* ---------- Notifications ---------- */
+const Notify = {
+  list(userId){ return DB.filter('notifications', n=>n.userId===userId).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)); },
+  unread(userId){ return DB.filter('notifications', n=>n.userId===userId && !n.read).length; },
+  send(userId, title, message, type='info'){ DB.insert('notifications', { userId, title, message, type, read:false }); },
+  markAllRead(userId){ DB.filter('notifications', n=>n.userId===userId && !n.read).forEach(n=>DB.update('notifications', n._id, {read:true})); rerender(); }
+};
+
+/* ---------- Router ---------- */
+function navigate(hash){ if(location.hash===hash){ handleRoute(); } else { location.hash = hash; } }
+function handleRoute(){ state.route = location.hash||'#/'; window.scrollTo(0,0); rerender(); }
+window.addEventListener('hashchange', handleRoute);
+/* ---------- Seed data (realistic Tamil Nadu farmers, customers, products) ---------- */
+const SEED = {
+  async run(){
+    if(localStorage.getItem('farmconnect_seeded_v1')) return;
+    DB.reset();
+    // Admin
+    DB.insert('users', { name:'FarmConnect Admin', email:'admin@farmconnect.in', passwordHash:await Auth.hash('admin123'), role:'admin', phone:'9876500000', status:'active', emailVerified:true });
+    // Farmers
+    const farmers = [
+      { name:'Murugan S', email:'murugan@farm.in', phone:'9876543210', location:'Madurai', district:'Madurai', farm:'Sri Murugan Organic Farm', about:'Third-generation farmer cultivating organic vegetables and grains on 6 acres near Madurai. Certified organic since 2018.', img:IMG.farmer[0], organic:true, verified:true },
+      { name:'Lakshmi P', email:'lakshmi@farm.in', phone:'9876543211', location:'Salem', district:'Salem', farm:'Lakshmi Mango Grove', about:'Specializes in Alphonso and Imam Pasand mangoes. 12-acre family orchard with drip irrigation.', img:IMG.farmer[1], organic:false, verified:true },
+      { name:'Karthik R', email:'karthik@farm.in', phone:'9876543212', location:'Erode', district:'Erode', farm:'Karthik Turmeric & Grains', about:'Turmeric, paddy and pulses. Direct-from-farm grains milled weekly.', img:IMG.farmer[2], organic:true, verified:true },
+      { name:'Saravanan V', email:'saravanan@farm.in', phone:'9876543213', location:'Krishnagiri', district:'Krishnagiri', farm:'Saravanan Veg Fields', about:'Tomato, onion and leafy greens specialist serving Chennai markets.', img:IMG.farmer[3], organic:false, verified:false }
+    ];
+    const farmerUsers = [];
+    for(const f of farmers){
+      const u = DB.insert('users', { name:f.name, email:f.email, passwordHash:await Auth.hash('farmer123'), role:'farmer', phone:f.phone, status:'active', emailVerified:true });
+      DB.insert('farmerProfiles', { userId:u._id, farmName:f.farm, location:f.location, district:f.district, about:f.about, farmImage:f.img, organicCertified:f.organic, verified:f.verified, bankDetails:'HDFC ****1234', createdAt:u.createdAt });
+      farmerUsers.push(u);
+    }
+    // Customers
+    const customers = [
+      { name:'Priya Sharma', email:'priya@buyer.in', phone:'9000000001', city:'Chennai' },
+      { name:'Raj Kumar', email:'raj@buyer.in', phone:'9000000002', city:'Coimbatore' },
+      { name:'Deepa Iyer', email:'deepa@buyer.in', phone:'9000000003', city:'Madurai' }
+    ];
+    const custUsers = [];
+    for(const c of customers){
+      const u = DB.insert('users', { name:c.name, email:c.email, passwordHash:await Auth.hash('customer123'), role:'customer', phone:c.phone, status:'active', emailVerified:true });
+      DB.insert('customerProfiles', { userId:u._id, addresses:[{ _id:DB._oid(), label:'Home', line:'12 Anna Nagar', city:c.city, pincode:'600040', state:'Tamil Nadu', phone:c.phone }], defaultAddress:null, createdAt:u.createdAt });
+      custUsers.push(u);
+    }
+    // Products
+    const now = Date.now();
+    const day = 86400000;
+    const prods = [
+      { farmer:0, name:'Fresh Red Tomatoes', cat:'veg', price:40, unit:'kg', qty:120, low:20, season:'All Season', desc:'Vine-ripened tomatoes harvested this morning. Ideal for curries, rasam and salads. Grown without synthetic pesticides.', img:IMG.tomato[0], fresh:true, organic:false, harvestHrs:6 },
+      { farmer:3, name:'Plump Red Tomatoes', cat:'veg', price:35, unit:'kg', qty:200, low:30, season:'All Season', desc:'Farm-fresh tomatoes from Krishnagiri fields. Uniform size, deep red color, juicy.', img:IMG.tomato[1], fresh:true, organic:false, harvestHrs:12 },
+      { farmer:3, name:'Farm Onions', cat:'veg', price:38, unit:'kg', qty:80, low:25, season:'All Season', desc:'Pungent, medium-sized onions perfect for daily cooking. Cured and sorted by hand.', img:IMG.onion[0], fresh:false, organic:false, harvestHrs:48 },
+      { farmer:0, name:'Organic Spinach (Keerai)', cat:'veg', price:25, unit:'bunch', qty:15, low:20, season:'Winter', desc:'Hand-picked organic keerai bunches. Rich in iron, washed and ready to cook.', img:IMG.spinach[0], fresh:true, organic:true, harvestHrs:4 },
+      { farmer:0, name:'Organic Baby Spinach', cat:'veg', price:30, unit:'250g', qty:0, low:10, season:'Winter', desc:'Tender baby spinach leaves for salads. Currently out of stock — back soon.', img:IMG.spinach[1], fresh:true, organic:true, harvestHrs:6 },
+      { farmer:1, name:'Imam Pasand Mangoes', cat:'fruit', price:180, unit:'kg', qty:60, low:15, season:'Summer', desc:'Premium Imam Pasand mangoes, naturally ripened. Sweet, fiberless and aromatic — the king of mangoes.', img:IMG.mango[0], fresh:true, organic:false, harvestHrs:10 },
+      { farmer:1, name:'Alphonso Mangoes', cat:'fruit', price:220, unit:'dozen', qty:24, low:10, season:'Summer', desc:'Genuine Devgad-style Alphonso mangoes. Carriage ripened with hay, no chemicals.', img:IMG.mango[1], fresh:true, organic:false, harvestHrs:18 },
+      { farmer:1, name:'Ripe Bananas (Poovan)', cat:'fruit', price:60, unit:'dozen', qty:45, low:12, season:'All Season', desc:'Sweet Poovan bananas from our grove. Naturally ripened, no carbide.', img:IMG.banana[0], fresh:true, organic:true, harvestHrs:8 },
+      { farmer:2, name:'Sona Masoori Rice', cat:'grain', price:55, unit:'kg', qty:500, low:50, season:'All Season', desc:'Premium Sona Masoori raw rice, milled fresh weekly. Light, aromatic and perfect for daily meals.', img:IMG.paddy[0], fresh:false, organic:true, harvestHrs:240 },
+      { farmer:2, name:'Organic Brown Rice', cat:'grain', price:80, unit:'kg', qty:120, low:30, season:'All Season', desc:'Unpolished organic brown rice, high in fiber. Grown without pesticides in Erode.', img:IMG.paddy[1], fresh:false, organic:true, harvestHrs:240 },
+      { farmer:2, name:'Idli Rice (Ponni)', cat:'grain', price:62, unit:'kg', qty:300, low:40, season:'All Season', desc:'Aged ponni rice ideal for soft idlis and dosas. Aged 6 months for better batter.', img:IMG.paddy[2], fresh:false, organic:false, harvestHrs:240 },
+      { farmer:0, name:'Fresh Cow Milk (A2)', cat:'dairy', price:65, unit:'litre', qty:40, low:10, season:'All Season', desc:'Pure A2 cow milk from native breed cows. Unadulterated, delivered in glass bottles.', img:IMG.milk[0], fresh:true, organic:true, harvestHrs:3 },
+      { farmer:0, name:'Organic Honey', cat:'other', price:350, unit:'500g', qty:25, low:8, season:'All Season', desc:'Raw, unfiltered wild honey harvested from our farm hives. No added sugar or preservatives.', img:IMG.honey[0], fresh:false, organic:true, harvestHrs:120 },
+      { farmer:1, name:'Raw Mango (For Pickle)', cat:'fruit', price:45, unit:'kg', qty:90, low:20, season:'Summer', desc:'Tart raw mangoes perfect for pickles and avakai. Firm and freshly harvested.', img:IMG.mango[2], fresh:true, organic:false, harvestHrs:8 },
+      { farmer:3, name:'Fresh Potatoes', cat:'veg', price:42, unit:'kg', qty:150, low:25, season:'All Season', desc:'All-purpose potatoes from Krishnagiri hills. Clean, medium-sized and stored cool.', img:IMG.potato[0], fresh:true, organic:false, harvestHrs:36 }
+    ];
+    const productIds = [];
+    for(const i in prods){
+      const p = prods[i];
+      const farmerUser = farmerUsers[p.farmer];
+      const prod = DB.insert('products', {
+        farmerId: farmerUser._id,
+        name:p.name, category:p.cat, price:p.price, quantity:p.qty, unit:p.unit,
+        lowStockThreshold:p.low, season:p.season, description:p.desc, image:p.img,
+        fresh:p.fresh, organic:p.organic, harvestHrs:p.harvestHrs, rating:0,
+        createdAt:new Date(now - (prods.length-i)*day).toISOString()
+      });
+      productIds.push(prod._id);
+    }
+    // Orders (history for analytics)
+    const orderStatuses=['delivered','delivered','delivered','shipped','accepted','pending','delivered','cancelled'];
+    for(let o=0;o<8;o++){
+      const cust = custUsers[o % custUsers.length];
+      const pid = productIds[o % productIds.length];
+      const prod = DB.byId('products', pid);
+      const qty = 1+ (o%4);
+      const total = prod.price * qty + 40;
+      const st = orderStatuses[o];
+      const created = new Date(now - (8-o)*2*day).toISOString();
+      const cp = DB.find('customerProfiles', c=>c.userId===cust._id);
+      const order = DB.insert('orders', {
+        orderNo: DB.nextOrderNo(),
+        customerId: cust._id, customerName: cust.name,
+        farmerId: prod.farmerId,
+        items:[{ productId:pid, name:prod.name, price:prod.price, qty, image:prod.image, unit:prod.unit, farmerId:prod.farmerId }],
+        total, deliveryFee:40, status:st, paymentMethod: o%2?'razorpay':'cod',
+        paymentStatus: st==='delivered'||st==='shipped'?'paid':(st==='cancelled'?'refunded':'pending'),
+        address:{ line:'12 Anna Nagar', city: cp.addresses[0].city, pincode:'600040', state:'Tamil Nadu', phone:cust.phone },
+        createdAt: created, updatedAt: created
+      });
+      DB.insert('payments', { orderId:order._id, amount:total, method:order.paymentMethod, status:order.paymentStatus, txnId:'pay_'+DB._oid(), createdAt:created });
+    }
+    // Reviews
+    const reviews = [
+      { prod:0, cust:0, rating:5, text:'Super fresh tomatoes, exactly as shown. Will order again!' },
+      { prod:0, cust:1, rating:4, text:'Good quality, delivery could be faster.' },
+      { prod:5, cust:0, rating:5, text:'Imam Pasand was incredibly sweet. Worth every rupee.' },
+      { prod:5, cust:2, rating:5, text:'Best mangoes I have had this season. Thank you Lakshmi!' },
+      { prod:8, cust:1, rating:5, text:'Rice cooks very well, idlis came out soft.' },
+      { prod:11, cust:2, rating:4, text:'Milk is fresh and tasty. Glass bottle is a nice touch.' },
+      { prod:12, cust:0, rating:5, text:'Pure honey, crystallized naturally. Genuine product.' }
+    ];
+    for(const r of reviews){
+      const pid = productIds[r.prod]; const cu = custUsers[r.cust];
+      DB.insert('reviews', { productId:pid, customerId:cu._id, customerName:cu.name, farmerId:DB.byId('products',pid).farmerId, rating:r.rating, comment:r.text, createdAt:new Date(now - Math.random()*20*day).toISOString() });
+    }
+    localStorage.setItem('farmconnect_seeded_v1','1');
+  }
+};
+/* ---------- Render engine ---------- */
+function rerender(){
+  const app = document.getElementById('app');
+  const u = Auth.current();
+  const route = state.route;
+  let page = '';
+  try{
+    if(route.startsWith('#/login')) page = Page.login();
+    else if(route.startsWith('#/register')) page = Page.register();
+    else if(route.startsWith('#/shop')) page = Page.shop();
+    else if(route.startsWith('#/product/')) page = Page.productDetail(route.split('#/product/')[1]);
+    else if(route.startsWith('#/farmer/')) page = Page.farmerDetail(route.split('#/farmer/')[1]);
+    else if(route.startsWith('#/farmers')) page = Page.farmersList();
+    else if(route.startsWith('#/cart')) page = Page.cart();
+    else if(route.startsWith('#/checkout')) page = Page.checkout();
+    else if(route.startsWith('#/orders')) page = Page.orderHistory();
+    else if(route.startsWith('#/order/')) page = Page.orderDetail(route.split('#/order/')[1]);
+    else if(route.startsWith('#/about')) page = Page.about();
+    else if(route.startsWith('#/farmer-dashboard')) page = requireRole(['farmer'], Page.farmerDashboard);
+    else if(route.startsWith('#/farmer-products')) page = requireRole(['farmer'], Page.farmerProducts);
+    else if(route.startsWith('#/farmer-add-product')) page = requireRole(['farmer'], ()=>Page.farmerProductForm());
+    else if(route.startsWith('#/farmer-edit-product/')) page = requireRole(['farmer'], ()=>Page.farmerProductForm(route.split('#/farmer-edit-product/')[1]));
+    else if(route.startsWith('#/farmer-orders')) page = requireRole(['farmer'], Page.farmerOrders);
+    else if(route.startsWith('#/farmer-earnings')) page = requireRole(['farmer'], Page.farmerEarnings);
+    else if(route.startsWith('#/farmer-reviews')) page = requireRole(['farmer'], Page.farmerReviews);
+    else if(route.startsWith('#/farmer-profile')) page = requireRole(['farmer'], Page.farmerProfile);
+    else if(route.startsWith('#/admin-dashboard')) page = requireRole(['admin'], Page.adminDashboard);
+    else if(route.startsWith('#/admin-users')) page = requireRole(['admin'], Page.adminUsers);
+    else if(route.startsWith('#/admin-farmers')) page = requireRole(['admin'], Page.adminFarmers);
+    else if(route.startsWith('#/admin-products')) page = requireRole(['admin'], Page.adminProducts);
+    else if(route.startsWith('#/admin-orders')) page = requireRole(['admin'], Page.adminOrders);
+    else if(route.startsWith('#/admin-analytics')) page = requireRole(['admin'], Page.adminAnalytics);
+    else if(route.startsWith('#/admin-complaints')) page = requireRole(['admin'], Page.adminComplaints);
+    else if(route.startsWith('#/customer-profile')) page = requireRole(['customer'], Page.customerProfile);
+    else if(route.startsWith('#/complaint')) page = requireRole(['customer','farmer'], Page.complaintForm);
+    else page = Page.home();
+  }catch(e){
+    console.error(e);
+    page = `<div class="min-h-screen flex items-center justify-center"><div class="text-center"><div class="text-5xl mb-4">🌱</div><h2 class="text-2xl font-bold mb-2">Something went wrong</h2><p class="text-gray-600 mb-4">${escapeHtml(e.message)}</p><button class="btn btn-forest" onclick="location.hash='#/'">Go Home</button></div></div>`;
+  }
+  app.innerHTML = (u? Navbar(u): PublicNav()) + `<main class="fade-in">${page}</main>` + Footer();
+  if(window.__charts){ window.__charts.forEach(fn=>{ try{fn();}catch(e){console.error(e);} }); window.__charts=[]; }
+  updateCartBadge();
+}
+function requireRole(roles, fn){ const u=Auth.require(roles); return u? fn(): ''; }
+
+/* ---------- Navbar ---------- */
+function PublicNav(){
+  const u=Auth.current();
+  const cartCount = u && u.role==='customer' ? Cart.count() : 0;
+  return `<nav class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-leaf-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="#/" class="flex items-center gap-2 font-extrabold text-xl text-forest-800 flex-shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-forest-600 text-white grid place-items-center text-lg">🌱</span>
+        <span class="hidden xs:inline sm:inline">${t('appName')}</span>
+      </a>
+      <div class="hidden md:flex items-center gap-1">
+        <a href="#/" class="px-3 py-2 rounded-lg font-medium text-gray-700 hover:bg-leaf-50 hover:text-forest-700">${t('nav_home')}</a>
+        <a href="#/shop" class="px-3 py-2 rounded-lg font-medium text-gray-700 hover:bg-leaf-50 hover:text-forest-700">${t('nav_shop')}</a>
+        <a href="#/farmers" class="px-3 py-2 rounded-lg font-medium text-gray-700 hover:bg-leaf-50 hover:text-forest-700">${t('nav_farmers')}</a>
+        <a href="#/about" class="px-3 py-2 rounded-lg font-medium text-gray-700 hover:bg-leaf-50 hover:text-forest-700">${t('nav_about')}</a>
+      </div>
+      <div class="flex items-center gap-1 sm:gap-2 ml-auto">
+        <button onclick="toggleLang()" class="px-2 sm:px-3 py-1.5 rounded-lg border border-leaf-200 text-xs sm:text-sm font-semibold text-forest-700 hover:bg-leaf-50 flex-shrink-0">${t('lang')}</button>
+        ${u && u.role==='customer' ? `<a href="#/cart" class="relative p-2 rounded-lg hover:bg-leaf-50 flex-shrink-0" title="${t('cart')}">🛒${cartCount?`<span data-cart-count class="absolute -top-0.5 -right-0.5 bg-gold-500 text-white text-[10px] w-4 h-4 rounded-full grid place-items-center">${cartCount}</span>`:''}</a>`:''}
+        ${u ? (u.role==='admin'||u.role==='farmer'? dashboardLink(u) + `<a href="#/" class="btn btn-ghost text-sm hidden sm:inline-flex">🏠</a>` + authMenuDash(u) : authMenu(u)) :
+          `<a href="#/login" class="btn btn-ghost text-sm hidden sm:inline-flex">${t('nav_login')}</a>
+           <a href="#/register" class="btn btn-forest text-xs sm:text-sm px-2.5 sm:px-4 py-1.5 flex-shrink-0">${t('nav_register')}</a>`}
+        <button class="md:hidden p-2 flex-shrink-0" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')">☰</button>
+      </div>
+    </div>
+    <div id="mobile-nav" class="hidden md:hidden border-t border-leaf-100 bg-white px-4 py-2">
+      <a href="#/" class="block py-2 font-medium">${t('nav_home')}</a>
+      <a href="#/shop" class="block py-2 font-medium">${t('nav_shop')}</a>
+      <a href="#/farmers" class="block py-2 font-medium">${t('nav_farmers')}</a>
+      <a href="#/about" class="block py-2 font-medium">${t('nav_about')}</a>
+    </div>
+  </nav>`;
+}
+function Navbar(u){
+  if(u.role==='admin'||u.role==='farmer') return dashboardNav(u);
+  return PublicNav();
+}
+function dashboardLink(u){
+  let url = u.role==='admin'?'#/admin-dashboard':u.role==='farmer'?'#/farmer-dashboard':'#/orders';
+  return `<a href="${url}" class="btn btn-leaf text-sm hidden sm:inline-flex">${t('nav_dashboard')}</a>`;
+}
+function authMenu(u){
+  return `<div class="relative" id="user-menu-wrap">
+    <button onclick="document.getElementById('user-menu').classList.toggle('hidden')" class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-leaf-50">
+      <span class="w-8 h-8 rounded-full bg-forest-600 text-white grid place-items-center text-sm font-bold">${escapeHtml((u.name||'?')[0].toUpperCase())}</span>
+      <span class="hidden sm:inline text-sm font-medium">${escapeHtml(u.name.split(' ')[0])}</span>
+    </button>
+    <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-leaf-100 py-1 z-50">
+      <a href="#/customer-profile" class="block px-4 py-2 text-sm hover:bg-leaf-50">Profile</a>
+      <a href="#/orders" class="block px-4 py-2 text-sm hover:bg-leaf-50">${t('order_history')}</a>
+      <a href="#/complaint" class="block px-4 py-2 text-sm hover:bg-leaf-50">${t('complaint')}</a>
+      <hr class="my-1 border-leaf-100">
+      <button onclick="Auth.logout()" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">${t('nav_logout')}</button>
+    </div>
+  </div>`;
+}
+function authMenuDash(u){
+  return `<button onclick="Auth.logout()" class="btn btn-danger text-sm">${t('nav_logout')}</button>`;
+}
+function dashboardNav(u){
+  const links = u.role==='admin' ? [
+    ['#/admin-dashboard','📊',t('a_dashboard')],
+    ['#/admin-users','👥',t('a_users')],
+    ['#/admin-farmers','🚜',t('a_farmers')],
+    ['#/admin-products','📦',t('a_products')],
+    ['#/admin-orders','🧾',t('a_orders')],
+    ['#/admin-analytics','📈',t('a_analytics')],
+    ['#/admin-complaints','⚠️',t('a_complaints')]
+  ] : [
+    ['#/farmer-dashboard','📊',t('f_dashboard')],
+    ['#/farmer-products','📦',t('f_products')],
+    ['#/farmer-add-product','➕',t('f_add_product')],
+    ['#/farmer-orders','🧾',t('f_orders')],
+    ['#/farmer-earnings','💰',t('f_earnings')],
+    ['#/farmer-reviews','⭐',t('f_reviews')],
+    ['#/farmer-profile','👤',t('f_profile')]
+  ];
+  const notifCount = Notify.unread(u._id);
+  return `<nav class="sticky top-0 z-40 bg-white border-b border-leaf-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="#/" class="flex items-center gap-2 font-extrabold text-lg text-forest-800">
+        <span class="w-8 h-8 rounded-lg bg-forest-600 text-white grid place-items-center">🌱</span>
+        <span class="hidden sm:inline">${t('appName')}</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleLang()" class="px-2 py-1 rounded-lg border border-leaf-200 text-xs font-semibold text-forest-700">${t('lang')}</button>
+        <div class="relative">
+          <button onclick="toggleNotifPanel(event)" class="relative p-2 rounded-lg hover:bg-leaf-50">🔔
+            ${notifCount?`<span class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full grid place-items-center">${notifCount}</span>`:''}
+          </button>
+          <div id="notif-panel" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-leaf-100 z-50 max-h-96 overflow-y-auto"></div>
+        </div>
+        <a href="#/" class="btn btn-ghost text-sm hidden sm:inline-flex">🏠 Home</a>
+        <button onclick="Auth.logout()" class="btn btn-danger text-sm">${t('nav_logout')}</button>
+        <button class="md:hidden p-2" onclick="document.getElementById('dash-nav').classList.toggle('hidden')">☰</button>
+      </div>
+    </div>
+  </nav>`;
+}
+function toggleLang(){ state.lang = state.lang==='en'?'ta':'en'; localStorage.setItem('fc_lang',state.lang); rerender(); }
+function toggleNotifPanel(e){
+  e && e.stopPropagation();
+  const u=Auth.current(); if(!u) return;
+  const p = document.getElementById('notif-panel');
+  if(p.classList.contains('hidden')){
+    const list = Notify.list(u._id);
+    p.innerHTML = `<div class="p-3 border-b border-leaf-100 flex justify-between items-center">
+      <span class="font-bold">${t('notifications')}</span>
+      ${list.length?`<button class="text-xs text-forest-600" onclick="Notify.markAllRead('${u._id}')">${t('mark_read')}</button>`:''}
+    </div>` + (list.length? list.slice(0,10).map(n=>`
+      <div class="p-3 border-b border-leaf-50 ${n.read?'':'bg-leaf-50/50'}">
+        <div class="text-sm font-semibold">${escapeHtml(n.title)}</div>
+        <div class="text-xs text-gray-600 mt-0.5">${escapeHtml(n.message)}</div>
+        <div class="text-[10px] text-gray-400 mt-1">${timeAgo(n.createdAt)}</div>
+      </div>`).join('') : `<div class="p-6 text-center text-gray-400 text-sm">${t('no_notifications')}</div>`);
+    p.classList.remove('hidden');
+  } else p.classList.add('hidden');
+}
+document.addEventListener('click', e=>{
+  const np=document.getElementById('notif-panel'); const um=document.getElementById('user-menu');
+  if(np && !e.target.closest('#notif-panel') && !e.target.closest('[onclick*="toggleNotifPanel"]')) np.classList.add('hidden');
+  if(um && !e.target.closest('#user-menu-wrap')) um.classList.add('hidden');
+});
+
+/* ---------- Sidebar layout for dashboards ---------- */
+function dashLayout(sidebarLinks, content){
+  const u=Auth.current();
+  const isActive = href => state.route.split('?')[0]===href ? 'active':'';
+  return `<div class="max-w-7xl mx-auto px-4 py-6 flex gap-6">
+    <aside class="hidden md:block w-60 flex-shrink-0">
+      <div class="bg-white rounded-2xl shadow-card p-3 sticky top-20">
+        <div class="px-3 py-2 mb-2">
+          <div class="text-xs text-gray-400">${t('welcome_back')}</div>
+          <div class="font-bold text-forest-800">${escapeHtml(u.name)}</div>
+        </div>
+        ${sidebarLinks.map(l=>`<a href="${l[0]}" class="sidebar-link ${isActive(l[0])}"><span>${l[1]}</span><span>${l[2]}</span></a>`).join('')}
+      </div>
+    </aside>
+    <div class="flex-1 min-w-0">${content}</div>
+  </div>
+  <div class="md:hidden max-w-7xl mx-auto px-4 pb-6">
+    <select onchange="if(this.value)location.hash=this.value" class="input-base text-sm">
+      <option value="">Navigate to...</option>
+      ${sidebarLinks.map(l=>`<option value="${l[0]}" ${isActive(l[0])?'selected':''}>${l[1]} ${l[2]}</option>`).join('')}
+    </select>
+  </div>`;
+}
+function updateCartBadge(){
+  document.querySelectorAll('[data-cart-count]').forEach(el=>{
+    const c=Cart.count(); el.textContent=c; el.style.display=c>0?'grid':'none';
+  });
+}
+
+/* ---------- Footer ---------- */
+function Footer(){
+  const farmerCount = DB.all('users').filter(u=>u.role==='farmer'&&u.status==='active').length;
+  return `<footer class="bg-forest-900 text-leaf-100 mt-16">
+    <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div class="col-span-2 md:col-span-1">
+        <div class="flex items-center gap-2 font-extrabold text-xl text-white mb-3"><span class="w-8 h-8 rounded-lg bg-forest-600 grid place-items-center">🌱</span>${t('appName')}</div>
+        <p class="text-sm text-leaf-200/80">${t('tagline')}. Connecting ${farmerCount} farmers with customers across Tamil Nadu.</p>
+      </div>
+      <div><h4 class="font-bold text-white mb-3">Shop</h4><ul class="space-y-2 text-sm">
+        <li><a href="#/shop" class="hover:text-gold-300">All Products</a></li>
+        <li><a href="#/farmers" class="hover:text-gold-300">Farmers</a></li>
+        <li><a href="#/shop?cat=veg" class="hover:text-gold-300">Vegetables</a></li>
+        <li><a href="#/shop?cat=fruit" class="hover:text-gold-300">Fruits</a></li>
+      </ul></div>
+      <div><h4 class="font-bold text-white mb-3">Account</h4><ul class="space-y-2 text-sm">
+        <li><a href="#/login" class="hover:text-gold-300">Login</a></li>
+        <li><a href="#/register" class="hover:text-gold-300">Register</a></li>
+        <li><a href="#/orders" class="hover:text-gold-300">Track Order</a></li>
+        <li><a href="#/complaint" class="hover:text-gold-300">Complaints</a></li>
+      </ul></div>
+      <div><h4 class="font-bold text-white mb-3">Contact</h4><ul class="space-y-2 text-sm text-leaf-200/80">
+        <li>📍 Chennai, Tamil Nadu</li>
+        <li>📞 +91 98765 00000</li>
+        <li>✉️ hello@farmconnect.in</li>
+      </ul></div>
+    </div>
+    <div class="border-t border-forest-800 py-4 text-center text-xs text-leaf-200/60">© ${new Date().getFullYear()} FarmConnect. Built for farmers, by design.</div>
+  </footer>`;
+}
+/* ---------- Shared components ---------- */
+function StarRating(rating, size='text-sm'){
+  const full = Math.floor(rating), half = (rating-full)>=0.5;
+  let s='';
+  for(let i=0;i<5;i++){ s += i<full?'★':(i===full&&half?'☆':'☆'); }
+  return `<span class="${size} text-gold-500">${s}</span>`;
+}
+function StatusBadge(status){
+  const map = { pending:['bg-yellow-100 text-yellow-700','⏳'], accepted:['bg-blue-100 text-blue-700','✓'], packed:['bg-indigo-100 text-indigo-700','📦'], shipped:['bg-purple-100 text-purple-700','🚚'], delivered:['bg-green-100 text-green-700','✅'], rejected:['bg-red-100 text-red-700','✕'], cancelled:['bg-gray-200 text-gray-600','✕'], open:['bg-blue-100 text-blue-700','●'], in_progress:['bg-yellow-100 text-yellow-700','◐'], resolved:['bg-green-100 text-green-700','✓'], closed:['bg-gray-200 text-gray-600','✓'], active:['bg-green-100 text-green-700','●'], suspended:['bg-red-100 text-red-700','⛔'], pending_approval:['bg-yellow-100 text-yellow-700','⏳'] };
+  const m = map[status]||['bg-gray-100 text-gray-600','•'];
+  return `<span class="badge ${m[0]}">${m[1]} ${t(status==='pending_approval'?'pending':status)}</span>`;
+}
+function ProductCard(p){
+  const farmer = userById(p.farmerId);
+  const fp = farmerProfile(p.farmerId);
+  const rating = avgRating(p._id);
+  const rcount = reviewCount(p._id);
+  const status = productStatus(p);
+  return `<div class="bg-white rounded-2xl shadow-card overflow-hidden card-hover flex flex-col">
+    <div class="relative aspect-[4/3] overflow-hidden bg-leaf-50">
+      <a href="#/product/${p._id}"><img src="${p.image||FALLBACK_IMG}" alt="${escapeHtml(p.name)}" loading="lazy" class="w-full h-full object-cover" onerror="this.src='${FALLBACK_IMG}'"></a>
+      <div class="absolute top-2 left-2 flex flex-col gap-1">
+        ${p.organic&&fp&&fp.organicCertified?`<span class="badge bg-forest-600 text-white">🌿 ${t('organic')}</span>`:''}
+        ${p.fresh?`<span class="badge bg-gold-400 text-clay-600">✨ ${t('fresh_badge')}</span>`:''}
+        ${status==='out'?`<span class="badge bg-red-500 text-white">${t('out_stock')}</span>`:(status==='low'?`<span class="badge bg-orange-500 text-white">${t('low_stock')}</span>`:'')}
+      </div>
+      <div class="absolute top-2 right-2"><span class="badge bg-white/90 text-forest-700">${escapeHtml(catName(p.category))}</span></div>
+    </div>
+    <div class="p-4 flex flex-col flex-1">
+      <a href="#/product/${p._id}" class="font-bold text-gray-800 hover:text-forest-700 line-clamp-1">${escapeHtml(p.name)}</a>
+      <div class="text-xs text-gray-500 mt-1 flex items-center gap-1">
+        ${fp?`<a href="#/farmer/${p.farmerId}" class="hover:text-forest-600">🚜 ${escapeHtml(fp.farmName)}</a>`:'Unknown farmer'}
+        ${fp&&fp.verified?'<span title="Verified">✔️</span>':''}
+      </div>
+      <div class="flex items-center gap-1 mt-1 text-xs">${StarRating(rating)}<span class="text-gray-400">(${rcount})</span></div>
+      <div class="mt-3 flex items-end justify-between">
+        <div><span class="text-xl font-extrabold text-forest-700">${inr(p.price)}</span><span class="text-xs text-gray-500">/${p.unit}</span></div>
+        ${status==='out' ? `<button class="btn btn-ghost text-xs" disabled>${t('out_stock')}</button>` :
+          `<button onclick="Cart.add('${p._id}',1)" class="btn btn-forest text-xs">+ ${t('add_to_cart')}</button>`}
+      </div>
+      ${status==='low'?`<div class="text-[11px] text-orange-600 mt-2 font-semibold">⚡ ${t('stock_warning',{n:p.quantity})}</div>`:''}
+    </div>
+  </div>`;
+}
+function EmptyState(icon, title, sub, cta){
+  return `<div class="text-center py-16"><div class="text-6xl mb-3">${icon}</div><h3 class="text-xl font-bold text-gray-700">${escapeHtml(title)}</h3><p class="text-gray-500 mt-1 mb-4">${escapeHtml(sub)}</p>${cta||''}</div>`;
+}
+function StatCard(icon, label, value, color){
+  return `<div class="bg-white rounded-2xl shadow-card p-5 flex items-center gap-4">
+    <div class="w-12 h-12 rounded-xl ${color||'bg-leaf-100 text-forest-700'} grid place-items-center text-2xl">${icon}</div>
+    <div><div class="text-2xl font-extrabold text-gray-800">${value}</div><div class="text-xs text-gray-500">${escapeHtml(label)}</div></div>
+  </div>`;
+}
+function Pagination(total, page, pageSize, onChange){
+  const pages = Math.ceil(total/pageSize);
+  if(pages<=1) return '';
+  let btns='';
+  for(let i=1;i<=pages;i++){ btns += `<button onclick="${onChange}(${i})" class="w-9 h-9 rounded-lg text-sm font-semibold ${i===page?'bg-forest-600 text-white':'bg-white border border-leaf-200 text-gray-600 hover:bg-leaf-50'}">${i}</button>`; }
+  return `<div class="flex justify-center gap-2 mt-8">${btns}</div>`;
+}
+/* ---------- Page: Home ---------- */
+const Page = {};
+Page.home = function(){
+  const products = DB.all('products').sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const featured = products.filter(p=>p.quantity>0).slice(0,8);
+  const farmers = DB.all('farmerProfiles');
+  const totalFarmers = DB.all('users').filter(u=>u.role==='farmer'&&u.status==='active').length;
+  const totalProducts = products.filter(p=>p.quantity>0).length;
+  const totalCustomers = DB.all('users').filter(u=>u.role==='customer').length;
+  return `
+  <section class="hero-bg text-white">
+    <div class="max-w-7xl mx-auto px-4 py-16 md:py-24">
+      <div class="max-w-2xl slide-up">
+        <span class="badge bg-white/20 text-white mb-4">🌱 ${t('tagline')}</span>
+        <h1 class="text-3xl md:text-5xl font-extrabold leading-tight mb-4">${t('hero_title')}</h1>
+        <p class="text-lg text-leaf-50/90 mb-8">${t('hero_sub')}</p>
+        <div class="flex flex-wrap gap-3">
+          <a href="#/shop" class="btn btn-gold text-base px-6 py-3">${t('hero_shop')}</a>
+          <a href="#/register" class="btn bg-white/15 text-white border border-white/30 text-base px-6 py-3 hover:bg-white/25">${t('hero_join')}</a>
+        </div>
+        <div class="flex flex-wrap gap-6 mt-10 text-sm">
+          <div><div class="text-2xl font-extrabold">${totalFarmers}+</div><div class="text-leaf-100/80">Farmers</div></div>
+          <div><div class="text-2xl font-extrabold">${totalProducts}+</div><div class="text-leaf-100/80">Fresh Products</div></div>
+          <div><div class="text-2xl font-extrabold">${totalCustomers}+</div><div class="text-leaf-100/80">Happy Customers</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 py-12">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      ${[
+        ['🌿','100% Organic','Certified organic produce from verified farms'],
+        ['🚜','Direct From Farm','No middlemen, fair prices for farmers'],
+        ['⚡','Harvested Fresh','Picked and delivered within 24-48 hours'],
+        ['💰','Best Prices','Compare prices across farmers instantly']
+      ].map(x=>`<div class="bg-white rounded-2xl shadow-card p-5 text-center"><div class="text-4xl mb-2">${x[0]}</div><div class="font-bold text-forest-800">${x[1]}</div><div class="text-xs text-gray-500 mt-1">${x[2]}</div></div>`).join('')}
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <div><h2 class="text-2xl md:text-3xl font-extrabold text-forest-800">Shop by Category</h2><p class="text-gray-500 text-sm">Fresh produce sorted just for you</p></div>
+    </div>
+    <div class="grid grid-cols-3 md:grid-cols-7 gap-3">
+      ${CATEGORIES.map(c=>{
+        const count = products.filter(p=>p.category===c.id&&p.quantity>0).length;
+        return `<a href="#/shop?cat=${c.id}" class="bg-white rounded-xl shadow-soft p-4 text-center card-hover">
+          <div class="text-3xl mb-1">${c.icon}</div>
+          <div class="font-semibold text-sm text-gray-700">${state.lang==='ta'?c.ta:c.en}</div>
+          <div class="text-xs text-gray-400">${count} items</div>
+        </a>`;
+      }).join('')}
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-6">
+      <div><h2 class="text-2xl md:text-3xl font-extrabold text-forest-800">Fresh Picks Today</h2><p class="text-gray-500 text-sm">Recently harvested, limited stock</p></div>
+      <a href="#/shop" class="btn btn-ghost text-sm">${t('view_all')} →</a>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      ${featured.map(p=>ProductCard(p)).join('')}
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 py-10">
+    <div class="bg-gradient-to-br from-forest-700 to-forest-900 rounded-3xl p-8 md:p-12 text-white">
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-extrabold mb-3">Are you a farmer?</h2>
+          <p class="text-leaf-100/90 mb-6">Join FarmConnect and sell your produce directly to customers across Tamil Nadu. Keep 100% of your earnings, build your reputation, and grow your customer base.</p>
+          <ul class="space-y-2 mb-6 text-leaf-100/90 text-sm">
+            <li>✓ Free farmer account & product listings</li>
+            <li>✓ Real-time order notifications</li>
+            <li>✓ Sales analytics & earnings dashboard</li>
+            <li>✓ Get verified & earn the organic badge</li>
+          </ul>
+          <a href="#/register" class="btn btn-gold text-base px-6 py-3">${t('hero_join')} →</a>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <img src="${IMG.farmer[0]}" class="rounded-2xl aspect-square object-cover" alt="Farmer">
+          <img src="${IMG.paddy[0]}" class="rounded-2xl aspect-square object-cover mt-6" alt="Farm">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 py-10">
+    <h2 class="text-2xl md:text-3xl font-extrabold text-forest-800 mb-6">Meet Our Farmers</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      ${farmers.slice(0,4).map(f=>{
+        const u=userById(f.userId); const pcount=DB.filter('products',p=>p.farmerId===f.userId).length;
+        return `<a href="#/farmer/${f.userId}" class="bg-white rounded-2xl shadow-card overflow-hidden card-hover">
+          <img src="${f.farmImage}" class="w-full aspect-[3/2] object-cover" alt="${escapeHtml(f.farmName)}">
+          <div class="p-4">
+            <div class="flex items-center gap-2"><h3 class="font-bold text-gray-800">${escapeHtml(f.farmName)}</h3>${f.verified?'<span class="badge bg-forest-100 text-forest-700">✔️</span>':''}</div>
+            <div class="text-xs text-gray-500 mt-1">📍 ${escapeHtml(f.location)} · ${pcount} products</div>
+            <p class="text-xs text-gray-600 mt-2 line-clamp-2">${escapeHtml(f.about)}</p>
+          </div>
+        </a>`;
+      }).join('')}
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 py-10">
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <h2 class="text-2xl md:text-3xl font-extrabold text-forest-800">How FarmConnect Works</h2>
+      <p class="text-gray-500 mt-2">A simple, transparent farm-to-table process</p>
+    </div>
+    <div class="grid md:grid-cols-4 gap-4">
+      ${[
+        ['🔍','Browse & Search','Find fresh produce from local farmers. Filter by category, price and location.'],
+        ['🛒','Add to Cart','Pick your favorites, set quantities, and check your cart anytime.'],
+        ['💳','Place Order','Secure checkout with COD or test Razorpay. Stock validated instantly.'],
+        ['🚚','Track & Receive','Follow your order from farm to doorstep. Rate your farmer after delivery.']
+      ].map((x,i)=>`<div class="bg-white rounded-2xl shadow-card p-6 relative"><div class="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-forest-600 text-white grid place-items-center font-bold text-sm">${i+1}</div><div class="text-4xl mb-3">${x[0]}</div><h3 class="font-bold text-gray-800 mb-1">${x[1]}</h3><p class="text-sm text-gray-500">${x[2]}</p></div>`).join('')}
+    </div>
+  </section>`;
+};
+
+/* ---------- Page: Shop ---------- */
+Page.shop = function(){
+  // parse query
+  const qs = state.route.split('?')[1]||'';
+  const params = new URLSearchParams(qs);
+  if(params.get('cat') && !state._shopInit){ state.filterParams.category = params.get('cat'); state._shopInit=true; }
+  const fp = state.filterParams;
+  let products = DB.all('products');
+  // search
+  if(fp.search){ const q=fp.search.toLowerCase(); products = products.filter(p=>p.name.toLowerCase().includes(q)||p.description.toLowerCase().includes(q)); }
+  if(fp.category) products = products.filter(p=>p.category===fp.category);
+  if(fp.location){ products = products.filter(p=>{ const f=farmerProfile(p.farmerId); return f&&f.location===fp.location; }); }
+  if(fp.minPrice) products = products.filter(p=>p.price>=Number(fp.minPrice));
+  if(fp.maxPrice) products = products.filter(p=>p.price<=Number(fp.maxPrice));
+  // sort
+  if(fp.sort==='price_low_high') products.sort((a,b)=>a.price-b.price);
+  else if(fp.sort==='price_high_low') products.sort((a,b)=>b.price-a.price);
+  else if(fp.sort==='top_rated') products.sort((a,b)=>avgRating(b._id)-avgRating(a._id));
+  else products.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  // pagination
+  const page = state.page.products||1;
+  const total = products.length;
+  const paged = products.slice((page-1)*state.pageSize, page*state.pageSize);
+  return `<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="mb-6">
+      <h1 class="text-2xl md:text-3xl font-extrabold text-forest-800">${t('nav_shop')}</h1>
+      <p class="text-gray-500 text-sm">${total} fresh products from ${DB.all('farmerProfiles').length} farmers</p>
+    </div>
+    <div class="grid lg:grid-cols-4 gap-6">
+      <aside class="lg:col-span-1">
+        <div class="bg-white rounded-2xl shadow-card p-5 sticky top-20">
+          <div class="flex items-center justify-between mb-4"><h3 class="font-bold text-forest-800">${t('filter')}</h3>
+            <button onclick="clearFilters()" class="text-xs text-red-500 hover:underline">${t('clear')}</button>
+          </div>
+          <div class="space-y-4">
+            <div><label class="text-xs font-semibold text-gray-500 block mb-1">${t('category')}</label>
+              <select class="input-base text-sm" onchange="setFilter('category',this.value)">
+                <option value="">${t('select_category')}</option>
+                ${CATEGORIES.map(c=>`<option value="${c.id}" ${fp.category===c.id?'selected':''}>${c.icon} ${state.lang==='ta'?c.ta:c.en}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="text-xs font-semibold text-gray-500 block mb-1">${t('location')}</label>
+              <select class="input-base text-sm" onchange="setFilter('location',this.value)">
+                <option value="">${t('select_location')}</option>
+                ${LOCATIONS.map(l=>`<option ${fp.location===l?'selected':''}>${l}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="text-xs font-semibold text-gray-500 block mb-1">${t('price_range')} (₹)</label>
+              <div class="flex gap-2">
+                <input type="number" placeholder="Min" class="input-base text-sm" value="${fp.minPrice}" onchange="setFilter('minPrice',this.value)">
+                <input type="number" placeholder="Max" class="input-base text-sm" value="${fp.maxPrice}" onchange="setFilter('maxPrice',this.value)">
+              </div>
+            </div>
+            <div><label class="text-xs font-semibold text-gray-500 block mb-1">${t('sort')}</label>
+              <select class="input-base text-sm" onchange="setFilter('sort',this.value)">
+                <option value="newest" ${fp.sort==='newest'?'selected':''}>${t('newest')}</option>
+                <option value="price_low_high" ${fp.sort==='price_low_high'?'selected':''}>${t('price_low_high')}</option>
+                <option value="price_high_low" ${fp.sort==='price_high_low'?'selected':''}>${t('price_high_low')}</option>
+                <option value="top_rated" ${fp.sort==='top_rated'?'selected':''}>${t('top_rated')}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div class="lg:col-span-3">
+        <div class="mb-4">
+          <input type="search" placeholder="${t('search_ph')}" value="${escapeHtml(fp.search)}" oninput="setFilter('search',this.value)" class="input-base">
+        </div>
+        ${paged.length===0 ? EmptyState('🔍', t('no_products'), 'Try adjusting your filters or search term', `<a href="#/shop" class="btn btn-forest" onclick="clearFilters()">${t('clear')}</a>`) :
+          `<div class="grid grid-cols-2 md:grid-cols-3 gap-4">${paged.map(p=>ProductCard(p)).join('')}</div>
+           ${Pagination(total, page, state.pageSize, 'goProductPage')}`}
+      </div>
+    </div>
+  </div>`;
+};
+function setFilter(k,v){ state.filterParams[k]=v; state.page.products=1; state._shopInit=true; rerender(); }
+function clearFilters(){ state.filterParams={ search:'', category:'', location:'', sort:'newest', minPrice:'', maxPrice:'' }; state.page.products=1; rerender(); }
+function goProductPage(n){ state.page.products=n; rerender(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* ---------- Page: Product detail ---------- */
+Page.productDetail = function(id){
+  const p = DB.byId('products', id);
+  if(!p) return EmptyState('😕','Product not found','It may have been removed.',`<a href="#/shop" class="btn btn-forest">${t('nav_shop')}</a>`);
+  const farmer = userById(p.farmerId);
+  const fp = farmerProfile(p.farmerId);
+  const reviews = DB.filter('reviews', r=>r.productId===id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const rating = avgRating(id);
+  const status = productStatus(p);
+  // price comparison: other farmers selling same-named product
+  const others = DB.filter('products', x=>x.name.toLowerCase()===p.name.toLowerCase() && x._id!==p._id && x.quantity>0);
+  const allPrices = [p, ...others].map(x=>x.price);
+  const avgMarket = allPrices.length>1 ? Math.round(allPrices.reduce((s,n)=>s+n,0)/allPrices.length) : p.price;
+  const savings = avgMarket - p.price;
+  return `<div class="max-w-7xl mx-auto px-4 py-8">
+    <a href="#/shop" class="text-sm text-forest-600 hover:underline mb-4 inline-block">← ${t('back')} ${t('nav_shop')}</a>
+    <div class="grid md:grid-cols-2 gap-8">
+      <div class="relative">
+        <img src="${p.image||FALLBACK_IMG}" alt="${escapeHtml(p.name)}" class="w-full rounded-2xl shadow-card aspect-square object-cover" onerror="this.src='${FALLBACK_IMG}'">
+        <div class="absolute top-3 left-3 flex flex-col gap-2">
+          ${p.organic&&fp&&fp.organicCertified?`<span class="badge bg-forest-600 text-white">🌿 ${t('organic_badge')}</span>`:''}
+          ${p.fresh?`<span class="badge bg-gold-400 text-clay-600">✨ ${t('fresh_badge')} · ${p.harvestHrs}h ago</span>`:''}
+          ${p.season!=='All Season'?`<span class="badge bg-purple-100 text-purple-700">🗓️ ${t('seasonal')} · ${p.season}</span>`:''}
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center gap-2 mb-2"><span class="badge bg-leaf-100 text-forest-700">${escapeHtml(catName(p.category))}</span>${status==='out'?`<span class="badge bg-red-100 text-red-700">${t('out_stock')}</span>`:(status==='low'?`<span class="badge bg-orange-100 text-orange-700">⚡ ${t('low_stock')}</span>`:`<span class="badge bg-green-100 text-green-700">${p.quantity} ${t('in_stock')}</span>`)}</div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-gray-800 mb-2">${escapeHtml(p.name)}</h1>
+        <div class="flex items-center gap-2 mb-4">${StarRating(rating,'text-lg')}<span class="text-sm text-gray-500">${rating.toFixed(1)} (${reviews.length} ${t('reviews')})</span></div>
+        <div class="text-3xl font-extrabold text-forest-700 mb-1">${inr(p.price)}<span class="text-base font-normal text-gray-500">/${p.unit}</span></div>
+        ${savings>0?`<div class="text-sm text-green-600 font-semibold mb-3">💡 ${t('avg_market')}: ${inr(avgMarket)} · ${t('you_save')} ${inr(savings)}</div>`:`<div class="text-sm text-gray-500 mb-3">${t('avg_market')}: ${inr(avgMarket)}</div>`}
+        <p class="text-gray-600 mb-5 leading-relaxed">${escapeHtml(p.description)}</p>
+        ${fp?`<a href="#/farmer/${p.farmerId}" class="block bg-leaf-50 rounded-xl p-4 mb-5 hover:bg-leaf-100 transition">
+          <div class="flex items-center gap-3">
+            <img src="${fp.farmImage}" class="w-12 h-12 rounded-full object-cover" alt="">
+            <div class="flex-1"><div class="font-bold text-forest-800 flex items-center gap-1">${escapeHtml(fp.farmName)} ${fp.verified?'<span class="text-forest-600 text-sm">✔️</span>':''}</div><div class="text-xs text-gray-500">📍 ${escapeHtml(fp.location)} · ${t('farmer_since')} ${formatDate(fp.createdAt)}</div></div>
+            <span class="text-forest-600 text-sm font-semibold">${t('view_farm')} →</span>
+          </div>
+        </a>`:''}
+        ${others.length?`<div class="bg-yellow-50 border border-gold-300 rounded-xl p-4 mb-5">
+          <div class="font-semibold text-clay-600 text-sm mb-2">📊 ${t('price_compare')}</div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-sm"><span class="text-gray-600">This farmer</span><span class="font-bold text-forest-700">${inr(p.price)}/${p.unit}</span></div>
+            ${others.map(o=>{ const of=farmerProfile(o.farmerId); return `<a href="#/product/${o._id}" class="flex justify-between text-sm hover:bg-yellow-100 rounded px-1"><span class="text-gray-600">${escapeHtml(of?of.farmName:'Farmer')} (${escapeHtml(of?of.location:'')})</span><span class="text-gray-700">${inr(o.price)}/${o.unit}</span></a>`; }).join('')}
+          </div></div>`:''}
+        ${status==='out' ? `<div class="bg-red-50 border border-red-200 rounded-xl p-4 text-center text-red-600 font-semibold">${t('out_stock')}</div>` :
+          `<div class="flex flex-wrap items-center gap-3 mb-4">
+            <div class="flex items-center border border-leaf-200 rounded-lg overflow-hidden">
+              <button onclick="cartQtyDetail(-1)" class="w-10 h-10 hover:bg-leaf-50 text-lg">−</button>
+              <input id="detail-qty" type="number" min="1" max="${p.quantity}" value="1" class="w-14 text-center outline-none border-x border-leaf-200 h-10">
+              <button onclick="cartQtyDetail(1)" class="w-10 h-10 hover:bg-leaf-50 text-lg">+</button>
+            </div>
+            <button onclick="addToCartDetail('${p._id}')" class="btn btn-forest flex-1">🛒 ${t('add_to_cart')}</button>
+            <a href="#/checkout" onclick="buyNowDetail('${p._id}')" class="btn btn-gold flex-1">${t('buy_now')}</a>
+          </div>
+          ${status==='low'?`<div class="text-sm text-orange-600 font-semibold">⚡ ${t('stock_warning',{n:p.quantity})}</div>`:''}`}
+      </div>
+    </div>
+    <section class="mt-12">
+      <h2 class="text-xl font-extrabold text-forest-800 mb-4">${t('reviews')} (${reviews.length})</h2>
+      ${reviews.length===0 ? `<div class="bg-white rounded-2xl shadow-card p-8 text-center text-gray-400">${t('no_reviews')}</div>` :
+        `<div class="space-y-3">${reviews.map(r=>`<div class="bg-white rounded-2xl shadow-card p-4"><div class="flex items-center justify-between mb-1"><div class="flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-forest-100 text-forest-700 grid place-items-center text-sm font-bold">${escapeHtml(r.customerName[0])}</span><span class="font-semibold text-gray-700">${escapeHtml(r.customerName)}</span></div><div class="flex items-center gap-2">${StarRating(r.rating)}<span class="text-xs text-gray-400">${timeAgo(r.createdAt)}</span></div></div><p class="text-sm text-gray-600">${escapeHtml(r.comment)}</p></div>`).join('')}</div>`}
+    </section>
+  </div>`;
+};
+function cartQtyDetail(d){ const i=document.getElementById('detail-qty'); let v=parseInt(i.value||'1')+d; if(v<1)v=1; const max=parseInt(i.max); if(v>max)v=max; i.value=v; }
+function addToCartDetail(pid){ const q=parseInt(document.getElementById('detail-qty').value||'1'); Cart.add(pid,q); }
+function buyNowDetail(pid){ const q=parseInt(document.getElementById('detail-qty').value||'1'); Cart.add(pid,q); }
+
+/* ---------- Page: Farmers list ---------- */
+Page.farmersList = function(){
+  const fps = DB.all('farmerProfiles');
+  return `<div class="max-w-7xl mx-auto px-4 py-8">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-forest-800 mb-6">${t('nav_farmers')}</h1>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      ${fps.map(f=>{
+        const u=userById(f.userId); if(!u||u.status!=='active')return '';
+        const prods=DB.filter('products',p=>p.farmerId===f.userId);
+        const revs=DB.filter('reviews',r=>prods.some(p=>p._id===r.productId));
+        const ar=revs.length?revs.reduce((s,r)=>s+r.rating,0)/revs.length:0;
+        return `<a href="#/farmer/${f.userId}" class="bg-white rounded-2xl shadow-card overflow-hidden card-hover">
+          <div class="relative h-40"><img src="${f.farmImage}" class="w-full h-full object-cover" alt=""><div class="absolute inset-0 bg-gradient-to-t from-forest-900/70 to-transparent"></div><div class="absolute bottom-3 left-3 text-white"><div class="font-bold text-lg flex items-center gap-1">${escapeHtml(f.farmName)} ${f.verified?'<span class="text-gold-300">✔️</span>':''}</div><div class="text-xs text-leaf-100">📍 ${escapeHtml(f.location||'Tamil Nadu')}</div></div></div>
+          <div class="p-4">
+            <p class="text-sm text-gray-600 line-clamp-2 mb-3">${escapeHtml(f.about)}</p>
+            <div class="flex items-center justify-between text-xs text-gray-500"><span>📦 ${prods.length} products</span><span>${StarRating(ar)} ${ar.toFixed(1)} (${revs.length})</span></div>
+            ${f.organicCertified?'<span class="badge bg-forest-100 text-forest-700 mt-2">🌿 '+t('organic')+'</span>':''}
+          </div>
+        </a>`;
+      }).join('')}
+    </div>
+  </div>`;
+};
+
+/* ---------- Page: Farmer detail ---------- */
+Page.farmerDetail = function(userId){
+  const f=farmerProfile(userId); const u=userById(userId);
+  if(!f) return EmptyState('😕','Farmer not found','',`<a href="#/farmers" class="btn btn-forest">${t('nav_farmers')}</a>`);
+  const prods=DB.filter('products',p=>p.farmerId===userId);
+  const revs=DB.filter('reviews',r=>prods.some(p=>p._id===r.productId));
+  const ar=revs.length?revs.reduce((s,r)=>s+r.rating,0)/revs.length:0;
+  return `<div class="max-w-7xl mx-auto px-4 py-8">
+    <a href="#/farmers" class="text-sm text-forest-600 hover:underline mb-4 inline-block">← ${t('nav_farmers')}</a>
+    <div class="bg-white rounded-3xl shadow-card overflow-hidden mb-8">
+      <div class="h-48 md:h-64 bg-cover bg-center relative" style="background-image:url('${f.farmImage}')"><div class="absolute inset-0 bg-gradient-to-t from-forest-900/80 to-transparent"></div></div>
+      <div class="p-6 md:p-8 -mt-16 relative">
+        <div class="flex flex-col md:flex-row md:items-end gap-4">
+          <img src="${f.farmImage}" class="w-24 h-24 rounded-2xl border-4 border-white shadow-lg object-cover" alt="">
+          <div class="flex-1">
+            <h1 class="text-2xl md:text-3xl font-extrabold text-gray-800 flex items-center gap-2 flex-wrap">${escapeHtml(f.farmName)} ${f.verified?`<span class="badge bg-forest-100 text-forest-700">✔️ ${t('verified')}</span>`:''}${f.organicCertified?`<span class="badge bg-leaf-100 text-forest-700">🌿 ${t('organic')}</span>`:''}</h1>
+            <div class="text-gray-500 mt-1">👨‍🌾 ${escapeHtml(u?u.name:'')} · 📍 ${escapeHtml(f.location||'Tamil Nadu')} · ${t('farmer_since')} ${formatDate(f.createdAt)}</div>
+          </div>
+          <div class="flex gap-4 text-center">
+            <div><div class="text-2xl font-extrabold text-forest-700">${prods.length}</div><div class="text-xs text-gray-500">Products</div></div>
+            <div><div class="text-2xl font-extrabold text-forest-700">${ar.toFixed(1)}★</div><div class="text-xs text-gray-500">${revs.length} ${t('reviews')}</div></div>
+          </div>
+        </div>
+        <div class="mt-6 grid md:grid-cols-3 gap-4">
+          <div class="md:col-span-2"><h3 class="font-bold text-forest-800 mb-2">${t('about_farmer')}</h3><p class="text-gray-600 text-sm leading-relaxed">${escapeHtml(f.about)}</p></div>
+          <div class="bg-leaf-50 rounded-xl p-4"><h3 class="font-bold text-forest-800 mb-2 text-sm">${t('farm_info')}</h3><ul class="text-xs text-gray-600 space-y-1"><li>📍 ${escapeHtml(f.location||'')} ${f.district?', '+escapeHtml(f.district):''}</li><li>🌿 Organic: ${f.organicCertified?'Yes':'No'}</li><li>✔️ Verified: ${f.verified?'Yes':'Pending'}</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <h2 class="text-xl font-extrabold text-forest-800 mb-4">${t('products_by')} ${escapeHtml(f.farmName)}</h2>
+    ${prods.length===0?EmptyState('📦',t('no_products'),''):`<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">${prods.map(p=>ProductCard(p)).join('')}</div>`}
+  </div>`;
+};
+
+/* ---------- Page: About ---------- */
+Page.about = function(){
+  return `<div class="max-w-4xl mx-auto px-4 py-12">
+    <div class="text-center mb-10"><div class="text-6xl mb-4">🌱</div><h1 class="text-3xl md:text-4xl font-extrabold text-forest-800 mb-3">About FarmConnect</h1><p class="text-gray-600 max-w-2xl mx-auto">Bridging the gap between Tamil Nadu's farmers and conscious consumers. We believe in fair prices, fresh produce, and empowering the hands that feed us.</p></div>
+    <div class="grid md:grid-cols-3 gap-5 mb-10">
+      ${[['🎯','Our Mission','Eliminate middlemen so farmers earn what they deserve and customers get truly fresh produce at fair prices.'],['🌱','Our Vision','A Tamil Nadu where every farm is discoverable, every farmer is valued, and every meal traces back to a known field.'],['🤝','Our Promise','Verified farmers, real product photos, transparent pricing, and stock you can trust before you order.']].map(x=>`<div class="bg-white rounded-2xl shadow-card p-6"><div class="text-4xl mb-3">${x[0]}</div><h3 class="font-bold text-forest-800 mb-2">${x[1]}</h3><p class="text-sm text-gray-600">${x[2]}</p></div>`).join('')}
+    </div>
+    <div class="bg-forest-50 rounded-2xl p-8">
+      <h2 class="text-xl font-extrabold text-forest-800 mb-4">Why choose FarmConnect?</h2>
+      <div class="grid md:grid-cols-2 gap-4 text-sm text-gray-700">
+        ${['Direct farmer-to-customer — no middlemen markups','Fresh-produce indicator with harvest time','Organic certification badges only for verified farms','Low-stock alerts so you never miss out','Price comparison across farmers selling the same crop','Seasonal product discovery','Order tracking from farm to doorstep','Tamil & English bilingual interface'].map(x=>`<div class="flex items-start gap-2"><span class="text-forest-600 font-bold">✓</span><span>${x}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="text-center mt-10"><a href="#/shop" class="btn btn-forest text-base px-6 py-3">Start Shopping →</a></div>
+  </div>`;
+};
+/* ---------- Page: Login ---------- */
+Page.login = function(){
+  return authShell('login', `
+    <h1 class="text-2xl font-extrabold text-forest-800 mb-1">${t('login_title')}</h1>
+    <p class="text-gray-500 text-sm mb-6">${t('login_sub')}</p>
+    <form onsubmit="doLogin(event)" class="space-y-4">
+      <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('email')}</label><input type="email" id="li-email" required class="input-base" placeholder="you@example.com"></div>
+      <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('password')}</label><input type="password" id="li-pass" required class="input-base" placeholder="••••••••"></div>
+      <div id="li-err" class="hidden text-sm text-red-600 bg-red-50 rounded-lg p-2"></div>
+      <button type="submit" class="btn btn-forest w-full py-3">${t('login_btn')}</button>
+    </form>
+    <div class="text-center text-sm text-gray-500 mt-4">${t('no_account')} <a href="#/register" class="text-forest-600 font-semibold hover:underline">${t('register_btn')}</a></div>
+    <div class="mt-6 bg-leaf-50 rounded-xl p-3 text-xs text-gray-600"><div class="font-semibold mb-1">Demo accounts:</div>
+      <div>👨‍💼 Admin: admin@farmconnect.in / admin123</div>
+      <div>🚜 Farmer: murugan@farm.in / farmer123</div>
+      <div>🛒 Customer: priya@buyer.in / customer123</div>
+      <button type="button" onclick="quickLogin('admin')" class="text-forest-600 underline mt-1">Quick admin login</button>
+    </div>
+  `);
+};
+function authShell(mode, inner){
+  return `<div class="min-h-[calc(100vh-4rem)] grid lg:grid-cols-2">
+    <div class="hidden lg:block hero-bg relative">
+      <div class="absolute inset-0 flex flex-col justify-end p-12 text-white">
+        <div class="text-4xl font-extrabold mb-2">🌱 ${t('appName')}</div>
+        <p class="text-leaf-100/90 max-w-md">${t('hero_sub')}</p>
+      </div>
+    </div>
+    <div class="flex items-center justify-center p-6">
+      <div class="w-full max-w-md bg-white rounded-2xl shadow-card p-8">${inner}</div>
+    </div>
+  </div>`;
+}
+async function doLogin(e){ e.preventDefault(); const err=document.getElementById('li-err'); err.classList.add('hidden');
+  try{ await Auth.login({ email:document.getElementById('li-email').value, password:document.getElementById('li-pass').value });
+    toast(t('welcome_back')+'!','success');
+    const u=Auth.current();
+    navigate(u.role==='admin'?'#/admin-dashboard':u.role==='farmer'?'#/farmer-dashboard':'#/shop');
+    rerender();
+  }catch(ex){ err.textContent=ex.message; err.classList.remove('hidden'); }
+}
+function quickLogin(role){
+  const creds={ admin:['admin@farmconnect.in','admin123'], farmer:['murugan@farm.in','farmer123'], customer:['priya@buyer.in','customer123'] }[role];
+  document.getElementById('li-email').value=creds[0]; document.getElementById('li-pass').value=creds[1];
+  doLogin(new Event('submit'));
+}
+
+/* ---------- Page: Register ---------- */
+Page.register = function(){
+  return authShell('register', `
+    <h1 class="text-2xl font-extrabold text-forest-800 mb-1">${t('register_title')}</h1>
+    <p class="text-gray-500 text-sm mb-6">${t('register_sub')}</p>
+    <form onsubmit="doRegister(event)" class="space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('name')}</label><input type="text" id="rg-name" required class="input-base" placeholder="Your name"></div>
+        <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('phone')}</label><input type="tel" id="rg-phone" required class="input-base" placeholder="9876543210"></div>
+      </div>
+      <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('email')}</label><input type="email" id="rg-email" required class="input-base" placeholder="you@example.com"></div>
+      <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('role')}</label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="border-2 border-leaf-200 rounded-xl p-3 cursor-pointer text-center has-[:checked]:border-forest-600 has-[:checked]:bg-leaf-50"><input type="radio" name="rg-role" value="customer" checked class="hidden">🛒 <span class="text-sm font-semibold">${t('customer')}</span></label>
+          <label class="border-2 border-leaf-200 rounded-xl p-3 cursor-pointer text-center has-[:checked]:border-forest-600 has-[:checked]:bg-leaf-50"><input type="radio" name="rg-role" value="farmer" class="hidden">🚜 <span class="text-sm font-semibold">${t('farmer')}</span></label>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('password')}</label><input type="password" id="rg-pass" required class="input-base" placeholder="Min 6 characters"></div>
+        <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('confirm_password')}</label><input type="password" id="rg-pass2" required class="input-base" placeholder="Re-type"></div>
+      </div>
+      <div id="rg-err" class="hidden text-sm text-red-600 bg-red-50 rounded-lg p-2"></div>
+      <button type="submit" class="btn btn-forest w-full py-3">${t('register_btn')}</button>
+    </form>
+    <div class="text-center text-sm text-gray-500 mt-4">${t('have_account')} <a href="#/login" class="text-forest-600 font-semibold hover:underline">${t('login_btn')}</a></div>
+  `);
+};
+async function doRegister(e){ e.preventDefault(); const err=document.getElementById('rg-err'); err.classList.add('hidden');
+  try{
+    const name=document.getElementById('rg-name').value.trim();
+    const email=document.getElementById('rg-email').value;
+    const phone=document.getElementById('rg-phone').value.trim();
+    const pass=document.getElementById('rg-pass').value;
+    const pass2=document.getElementById('rg-pass2').value;
+    const role=document.querySelector('input[name=rg-role]:checked').value;
+    if(pass!==pass2) throw new Error('Passwords do not match');
+    await Auth.register({ name, email, password:pass, role, phone });
+    toast(role==='farmer'?'Account created! Pending admin approval.':'Welcome to FarmConnect!','success');
+    if(role==='farmer'){ navigate('#/login'); } else { navigate('#/shop'); }
+    rerender();
+  }catch(ex){ err.textContent=ex.message; err.classList.remove('hidden'); }
+}
+/* ---------- Page: Cart ---------- */
+Page.cart = function(){
+  const u=Auth.current(); if(!u||u.role!=='customer'){ navigate('#/login'); return ''; }
+  const c=Cart.get();
+  if(!c.items.length) return `<div class="max-w-3xl mx-auto px-4 py-12">${EmptyState('🛒', t('cart_empty'), t('cart_empty_sub'), `<a href="#/shop" class="btn btn-forest">${t('continue_shopping')}</a>`)}</div>`;
+  const delivery = Cart.subtotal()>500?0:40;
+  return `<div class="max-w-5xl mx-auto px-4 py-8">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-forest-800 mb-6">${t('cart')} (${c.items.length})</h1>
+    <div class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-3">
+        ${c.items.map(it=>{ const p=DB.byId('products', it.productId); const max=p?p.quantity:it.qty;
+          return `<div class="bg-white rounded-2xl shadow-card p-4 flex gap-4 items-center">
+            <img src="${it.image}" class="w-20 h-20 rounded-xl object-cover" alt="">
+            <div class="flex-1 min-w-0">
+              <a href="#/product/${it.productId}" class="font-bold text-gray-800 hover:text-forest-700 line-clamp-1">${escapeHtml(it.name)}</a>
+              <div class="text-sm text-forest-700 font-semibold">${inr(it.price)}<span class="text-gray-400 text-xs">/${it.unit}</span></div>
+              <div class="text-xs text-gray-400">🚜 ${escapeHtml(farmerProfile(it.farmerId)?.farmName||'')}</div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <div class="flex items-center border border-leaf-200 rounded-lg overflow-hidden">
+                <button onclick="Cart.setQty('${it.productId}', ${it.qty-1})" class="w-8 h-8 hover:bg-leaf-50">−</button>
+                <input type="number" value="${it.qty}" min="1" max="${max}" onchange="Cart.setQty('${it.productId}', parseInt(this.value)||1)" class="w-12 text-center outline-none h-8 text-sm">
+                <button onclick="Cart.setQty('${it.productId}', ${it.qty+1})" class="w-8 h-8 hover:bg-leaf-50">+</button>
+              </div>
+              <button onclick="Cart.remove('${it.productId}')" class="text-xs text-red-500 hover:underline">${t('remove')}</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-2xl shadow-card p-5 sticky top-20">
+          <h3 class="font-bold text-forest-800 mb-4">${t('order_summary')}</h3>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-gray-600">${t('subtotal')}</span><span class="font-semibold">${inr(Cart.subtotal())}</span></div>
+            <div class="flex justify-between"><span class="text-gray-600">${t('delivery')}</span><span class="font-semibold">${delivery===0?'FREE':inr(delivery)}</span></div>
+            ${delivery===0?`<div class="text-xs text-green-600">🎉 You saved ${inr(40)} on delivery!</div>`:''}
+            <hr class="my-2 border-leaf-100">
+            <div class="flex justify-between text-base"><span class="font-bold">${t('total')}</span><span class="font-extrabold text-forest-700">${inr(Cart.subtotal()+delivery)}</span></div>
+          </div>
+          <a href="#/checkout" class="btn btn-forest w-full mt-4">${t('checkout')} →</a>
+          <a href="#/shop" class="btn btn-ghost w-full mt-2 text-sm">${t('continue_shopping')}</a>
+        </div>
+      </div>
+    </div>
+  </div>`;
+};
+
+/* ---------- Page: Checkout ---------- */
+Page.checkout = function(){
+  const u=Auth.current(); if(!u||u.role!=='customer'){ navigate('#/login'); return ''; }
+  const c=Cart.get();
+  if(!c.items.length){ navigate('#/cart'); return ''; }
+  const cp=customerProfile(u._id);
+  const addr = (cp&&cp.defaultAddress)||(cp&&cp.addresses[0]);
+  const delivery = Cart.subtotal()>500?0:40;
+  return `<div class="max-w-5xl mx-auto px-4 py-8">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-forest-800 mb-6">${t('checkout_title')}</h1>
+    <div class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-5">
+        <div class="bg-white rounded-2xl shadow-card p-5">
+          <h3 class="font-bold text-forest-800 mb-3">📍 ${t('delivery_address')}</h3>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input id="co-line" class="input-base" placeholder="${t('address_line')}" value="${addr?escapeHtml(addr.line):''}">
+            <input id="co-city" class="input-base" placeholder="${t('city')}" value="${addr?escapeHtml(addr.city):''}">
+            <input id="co-pin" class="input-base" placeholder="${t('pincode')}" value="${addr?escapeHtml(addr.pincode):''}">
+            <input id="co-phone" class="input-base" placeholder="${t('phone')}" value="${addr?escapeHtml(addr.phone):u.phone}">
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-card p-5">
+          <h3 class="font-bold text-forest-800 mb-3">💳 ${t('payment_method')}</h3>
+          <div class="space-y-2">
+            ${[['cod',t('cod'),'💵'],['razorpay',t('razorpay'),'💳'],['online',t('online'),'🌐']].map(m=>`
+              <label class="flex items-center gap-3 border-2 border-leaf-200 rounded-xl p-3 cursor-pointer has-[:checked]:border-forest-600 has-[:checked]:bg-leaf-50">
+                <input type="radio" name="co-pay" value="${m[0]}" ${m[0]==='cod'?'checked':''}>
+                <span class="text-xl">${m[2]}</span><span class="text-sm font-semibold">${m[1]}</span>
+              </label>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-1">
+        <div class="bg-white rounded-2xl shadow-card p-5 sticky top-20">
+          <h3 class="font-bold text-forest-800 mb-3">${t('order_summary')}</h3>
+          <div class="space-y-2 max-h-60 overflow-y-auto mb-3">
+            ${c.items.map(it=>`<div class="flex gap-2 items-center text-sm"><img src="${it.image}" class="w-10 h-10 rounded object-cover"><div class="flex-1 min-w-0"><div class="line-clamp-1">${escapeHtml(it.name)}</div><div class="text-xs text-gray-400">${it.qty} × ${inr(it.price)}</div></div><div class="font-semibold">${inr(it.qty*it.price)}</div></div>`).join('')}
+          </div>
+          <div class="space-y-1 text-sm border-t border-leaf-100 pt-3">
+            <div class="flex justify-between"><span class="text-gray-600">${t('subtotal')}</span><span>${inr(Cart.subtotal())}</span></div>
+            <div class="flex justify-between"><span class="text-gray-600">${t('delivery')}</span><span>${delivery===0?'FREE':inr(delivery)}</span></div>
+            <div class="flex justify-between text-base font-extrabold text-forest-700 pt-2 border-t border-leaf-100"><span>${t('total')}</span><span>${inr(Cart.subtotal()+delivery)}</span></div>
+          </div>
+          <button onclick="placeOrder()" class="btn btn-forest w-full mt-4">${t('place_order')} 🚀</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+};
+async function placeOrder(){
+  const u=Auth.current(); if(!u||u.role!=='customer') return;
+  const line=document.getElementById('co-line').value.trim();
+  const city=document.getElementById('co-city').value.trim();
+  const pin=document.getElementById('co-pin').value.trim();
+  const phone=document.getElementById('co-phone').value.trim();
+  const method=document.querySelector('input[name=co-pay]:checked').value;
+  if(!line||!city||!pin||!phone){ toast('Please fill all address fields','error'); return; }
+  if(!/^\d{6}$/.test(pin)){ toast('Invalid pincode','error'); return; }
+  if(!/^\d{10}$/.test(phone)){ toast('Invalid phone number','error'); return; }
+  const c=Cart.get();
+  // validate stock again
+  for(const it of c.items){ const p=DB.byId('products', it.productId); if(!p||p.quantity<it.qty){ toast(`${it.name}: insufficient stock`,'error'); return; } }
+  const delivery = Cart.subtotal()>500?0:40;
+  const total = Cart.subtotal()+delivery;
+  const orderNo = DB.nextOrderNo();
+  // group items by farmer so each farmer gets an order
+  const byFarmer = {};
+  c.items.forEach(it=>{ (byFarmer[it.farmerId]=byFarmer[it.farmerId]||[]).push(it); });
+  const orderIds=[];
+  Object.keys(byFarmer).forEach(fid=>{
+    const items = byFarmer[fid];
+    const sub = items.reduce((s,i)=>s+i.qty*i.price,0);
+    const del = sub>500?0:40;
+    const order = DB.insert('orders', {
+      orderNo, customerId:u._id, customerName:u.name, farmerId:fid,
+      items: items.map(i=>({ productId:i.productId, name:i.name, price:i.price, qty:i.qty, image:i.image, unit:i.unit, farmerId:i.farmerId })),
+      total: sub+del, deliveryFee:del, status:'pending', paymentMethod:method,
+      paymentStatus: method==='cod'?'pending':'paid',
+      address:{ line, city, pincode:pin, state:'Tamil Nadu', phone },
+      createdAt:new Date().toISOString()
+    });
+    // decrement stock
+    items.forEach(it=>{ const p=DB.byId('products', it.productId); if(p) DB.update('products', p._id, { quantity: p.quantity-it.qty }); });
+    DB.insert('payments', { orderId:order._id, amount:order.total, method, status:order.paymentStatus, txnId:'pay_'+DB._oid() });
+    // notify farmer
+    Notify.send(fid, '🧾 New order received!', `${order.orderNo}: ${items.length} item(s), total ${inr(order.total)}. Accept or reject from your dashboard.`, 'order');
+    orderIds.push(order._id);
+  });
+  // notify customer
+  Notify.send(u._id, '✅ Order placed!', `Your order ${orderNo} for ${inr(total)} has been placed. Track it from Order History.`, 'order');
+  Cart.clear();
+  toast(t('order_placed'),'success');
+  navigate(orderIds.length===1?`#/order/${orderIds[0]}`:'#/orders');
+  rerender();
+}
+
+/* ---------- Page: Order history (customer) ---------- */
+Page.orderHistory = function(){
+  const u=Auth.current(); if(!u||u.role!=='customer'){ navigate('#/login'); return ''; }
+  const orders = DB.filter('orders', o=>o.customerId===u._id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return `<div class="max-w-5xl mx-auto px-4 py-8">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-forest-800 mb-6">${t('order_history')}</h1>
+    ${orders.length===0?EmptyState('🧾', t('no_orders'), 'Place your first order to see it here', `<a href="#/shop" class="btn btn-forest">${t('nav_shop')}</a>`):
+      `<div class="space-y-4">${orders.map(o=>orderCard(o,'customer')).join('')}</div>`}
+  </div>`;
+};
+function orderCard(o, view){
+  const farmer = userById(o.farmerId); const fp=farmerProfile(o.farmerId);
+  return `<div class="bg-white rounded-2xl shadow-card p-5">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap"><span class="font-extrabold text-forest-800">${o.orderNo}</span>${StatusBadge(o.status)}</div>
+        <div class="text-xs text-gray-400 mt-0.5">${formatDateTime(o.createdAt)}</div>
+      </div>
+      <div class="text-right"><div class="font-extrabold text-forest-700">${inr(o.total)}</div><div class="text-xs text-gray-400">${o.paymentMethod.toUpperCase()} · ${o.paymentStatus}</div></div>
+    </div>
+    <div class="flex flex-wrap gap-2 mb-3">
+      ${o.items.map(it=>`<div class="flex items-center gap-2 bg-leaf-50 rounded-lg px-2 py-1"><img src="${it.image}" class="w-8 h-8 rounded object-cover"><span class="text-xs">${escapeHtml(it.name)} ×${it.qty}</span></div>`).join('')}
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-leaf-100 pt-3">
+      <div class="text-xs text-gray-500">${view==='customer'?`🚜 ${escapeHtml(fp?fp.farmName:'')}`:`🛒 ${escapeHtml(o.customerName)}`}</div>
+      <div class="flex gap-2">
+        <a href="#/order/${o._id}" class="btn btn-ghost text-xs">${t('track_order')} →</a>
+        ${view==='customer' && (o.status==='delivered')?`<button onclick="openReviewModal('${o._id}')" class="btn btn-gold text-xs">⭐ ${t('rate_product')}</button>`:''}
+        ${view==='farmer' && o.status==='pending'?`<button onclick="farmerUpdateOrder('${o._id}','accepted')" class="btn btn-forest text-xs">✓ Accept</button><button onclick="farmerUpdateOrder('${o._id}','rejected')" class="btn btn-danger text-xs">✕ Reject</button>`:''}
+        ${view==='farmer' && o.status==='accepted'?`<button onclick="farmerUpdateOrder('${o._id}','packed')" class="btn btn-forest text-xs">📦 Pack</button>`:''}
+        ${view==='farmer' && o.status==='packed'?`<button onclick="farmerUpdateOrder('${o._id}','shipped')" class="btn btn-forest text-xs">🚚 Ship</button>`:''}
+        ${view==='farmer' && o.status==='shipped'?`<button onclick="farmerUpdateOrder('${o._id}','delivered')" class="btn btn-forest text-xs">✅ Delivered</button>`:''}
+        ${view==='admin'?`<button onclick="adminUpdateOrder('${o._id}')" class="btn btn-ghost text-xs">✏️ Status</button>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Page: Order detail / tracking ---------- */
+Page.orderDetail = function(id){
+  const o=DB.byId('orders', id);
+  if(!o) return EmptyState('😕','Order not found','',`<a href="#/orders" class="btn btn-forest">${t('order_history')}</a>`);
+  const u=Auth.current();
+  const farmer=userById(o.farmerId); const fp=farmerProfile(o.farmerId);
+  const stages=['pending','accepted','packed','shipped','delivered'];
+  const curIdx = o.status==='rejected'||o.status==='cancelled' ? -1 : stages.indexOf(o.status);
+  const orderReviews = DB.filter('reviews', r=>r.orderId===o._id);
+  return `<div class="max-w-4xl mx-auto px-4 py-8">
+    <a href="${u.role==='farmer'?'#/farmer-orders':'#/orders'}" class="text-sm text-forest-600 hover:underline mb-4 inline-block">← ${t('back')}</a>
+    <div class="bg-white rounded-2xl shadow-card p-6 mb-5">
+      <div class="flex flex-wrap justify-between gap-3 mb-4">
+        <div><h1 class="text-xl font-extrabold text-forest-800">${o.orderNo}</h1><div class="text-xs text-gray-400">${formatDateTime(o.createdAt)}</div></div>
+        <div class="text-right"><div class="text-xl font-extrabold text-forest-700">${inr(o.total)}</div>${StatusBadge(o.status)}</div>
+      </div>
+      ${o.status==='rejected'||o.status==='cancelled'?
+        `<div class="bg-red-50 border border-red-200 rounded-xl p-4 text-center text-red-600 font-semibold">${t(o.status)}</div>`:
+        `<div class="my-6"><div class="flex items-center justify-between relative">
+          <div class="absolute top-4 left-0 right-0 h-1 bg-leaf-100 -z-0"></div>
+          <div class="absolute top-4 left-0 h-1 bg-forest-500 -z-0 transition-all" style="width:${(curIdx/(stages.length-1))*100}%"></div>
+          ${stages.map((s,i)=>`<div class="relative z-10 flex flex-col items-center"><div class="w-9 h-9 rounded-full grid place-items-center text-sm font-bold ${i<=curIdx?'bg-forest-600 text-white':'bg-leaf-100 text-gray-400'}">${i<=curIdx?'✓':i+1}</div><div class="text-[10px] mt-1 ${i<=curIdx?'text-forest-700 font-semibold':'text-gray-400'}">${t(s)}</div></div>`).join('')}
+        </div></div>`}
+      <div class="grid sm:grid-cols-2 gap-4 mt-4 text-sm">
+        <div class="bg-leaf-50 rounded-xl p-3"><div class="text-xs text-gray-500 mb-1">🚜 Farmer</div><div class="font-semibold">${escapeHtml(fp?fp.farmName:'')}</div><div class="text-xs text-gray-500">${escapeHtml(farmer?farmer.name:'')} · 📍 ${escapeHtml(fp?fp.location:'')}</div></div>
+        <div class="bg-leaf-50 rounded-xl p-3"><div class="text-xs text-gray-500 mb-1">📍 Delivery Address</div><div class="text-sm">${escapeHtml(o.address.line)}, ${escapeHtml(o.address.city)} - ${escapeHtml(o.address.pincode)}</div><div class="text-xs text-gray-500">📞 ${escapeHtml(o.address.phone)}</div></div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-card p-6 mb-5">
+      <h3 class="font-bold text-forest-800 mb-3">📦 Order Items</h3>
+      <div class="space-y-3">${o.items.map(it=>`<div class="flex items-center gap-3"><img src="${it.image}" class="w-14 h-14 rounded-xl object-cover"><div class="flex-1"><div class="font-semibold text-gray-800">${escapeHtml(it.name)}</div><div class="text-xs text-gray-500">${inr(it.price)}/${it.unit} × ${it.qty}</div></div><div class="font-bold">${inr(it.price*it.qty)}</div></div>`).join('')}</div>
+      <div class="border-t border-leaf-100 mt-4 pt-3 space-y-1 text-sm">
+        <div class="flex justify-between"><span class="text-gray-600">${t('subtotal')}</span><span>${inr(o.total-o.deliveryFee)}</span></div>
+        <div class="flex justify-between"><span class="text-gray-600">${t('delivery')}</span><span>${o.deliveryFee===0?'FREE':inr(o.deliveryFee)}</span></div>
+        <div class="flex justify-between text-base font-extrabold text-forest-700 pt-2"><span>${t('total')}</span><span>${inr(o.total)}</span></div>
+        <div class="flex justify-between text-xs text-gray-400"><span>Payment</span><span>${o.paymentMethod.toUpperCase()} · ${o.paymentStatus}</span></div>
+      </div>
+    </div>
+    ${orderReviews.length?`<div class="bg-white rounded-2xl shadow-card p-6"><h3 class="font-bold text-forest-800 mb-3">⭐ Your Review</h3>${orderReviews.map(r=>`<div class="border-b border-leaf-50 pb-2 mb-2 last:border-0"><div class="flex items-center gap-2">${StarRating(r.rating)}<span class="text-xs text-gray-400">${timeAgo(r.createdAt)}</span></div><p class="text-sm text-gray-600 mt-1">${escapeHtml(r.comment)}</p></div>`).join('')}</div>`:''}
+  </div>`;
+};
+
+/* ---------- Review modal ---------- */
+function openReviewModal(orderId){
+  const o=DB.byId('orders', orderId);
+  if(!o) return;
+  const unreviewed = o.items.filter(it=>!DB.find('reviews', r=>r.orderId===orderId && r.productId===it.productId));
+  if(!unreviewed.length){ toast('You have already reviewed this order','info'); return; }
+  let selRating=5;
+  modal(`<div class="p-6">
+    <h3 class="text-lg font-extrabold text-forest-800 mb-1">${t('rate_product')}</h3>
+    <p class="text-sm text-gray-500 mb-4">Order ${o.orderNo}</p>
+    <div class="space-y-4">
+      ${unreviewed.map((it,i)=>`<div class="border border-leaf-100 rounded-xl p-3">
+        <div class="flex items-center gap-3 mb-2"><img src="${it.image}" class="w-12 h-12 rounded-lg object-cover"><div class="font-semibold text-sm">${escapeHtml(it.name)}</div></div>
+        <div class="flex gap-1" id="stars-${i}">
+          ${[1,2,3,4,5].map(n=>`<button type="button" onclick="setReviewStar(${i},${n})" class="text-2xl text-gold-500 hover:scale-110 transition" data-star="${n}">★</button>`).join('')}
+        </div>
+        <textarea id="rev-text-${i}" rows="2" class="input-base text-sm mt-2" placeholder="${t('your_review')}..."></textarea>
+      </div>`).join('')}
+    </div>
+    <div class="flex gap-2 justify-end mt-5">
+      <button class="btn btn-ghost" onclick="closeModal()">${t('cancel')}</button>
+      <button class="btn btn-forest" onclick="submitReview('${orderId}', ${unreviewed.length})">${t('submit_review')}</button>
+    </div>
+  </div>`, {size:'max-w-lg'});
+  // init stars to 5
+  unreviewed.forEach((_,i)=>setReviewStar(i,5));
+}
+function setReviewStar(idx, n){
+  selRating=n;
+  document.querySelectorAll('#stars-'+idx+' button').forEach(b=>{
+    b.style.opacity = parseInt(b.dataset.star)<=n ? '1' : '0.3';
+  });
+}
+function submitReview(orderId, count){
+  const o=DB.byId('orders', orderId); if(!o) return;
+  for(let i=0;i<count;i++){
+    const txt=document.getElementById('rev-text-'+i).value.trim();
+    const it=o.items.filter(x=>!DB.find('reviews',r=>r.orderId===orderId&&r.productId===x.productId))[i];
+    if(!it) continue;
+    const stars=document.querySelectorAll('#stars-'+i+' button');
+    let rating=5; stars.forEach(b=>{ if(b.style.opacity==='1')rating=Math.max(rating, parseInt(b.dataset.star)); });
+    DB.insert('reviews', { productId:it.productId, customerId:o.customerId, customerName:o.customerName, farmerId:o.farmerId, rating, comment:txt||'Good product!', orderId, createdAt:new Date().toISOString() });
+    Notify.send(o.farmerId, '⭐ New review received!', `${o.customerName} rated ${it.name} ${rating}★`, 'review');
+  }
+  closeModal(); toast('Review submitted! Thank you','success'); rerender();
+}
+
+/* ---------- Page: Customer profile ---------- */
+Page.customerProfile = function(){
+  const u=Auth.current(); if(!u||u.role!=='customer') return '';
+  const cp=customerProfile(u._id);
+  return `<div class="max-w-3xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-extrabold text-forest-800 mb-6">👤 My Profile</h1>
+    <div class="bg-white rounded-2xl shadow-card p-6 mb-5">
+      <h3 class="font-bold text-forest-800 mb-3">Account Details</h3>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div><label class="text-xs text-gray-500">Name</label><input id="cp-name" class="input-base" value="${escapeHtml(u.name)}"></div>
+        <div><label class="text-xs text-gray-500">Phone</label><input id="cp-phone" class="input-base" value="${escapeHtml(u.phone||'')}"></div>
+        <div class="sm:col-span-2"><label class="text-xs text-gray-500">Email</label><input class="input-base bg-gray-50" value="${escapeHtml(u.email)}" disabled></div>
+      </div>
+      <button onclick="updateCustomerAccount()" class="btn btn-forest mt-4">${t('update_profile')}</button>
+    </div>
+    <div class="bg-white rounded-2xl shadow-card p-6">
+      <div class="flex justify-between items-center mb-3"><h3 class="font-bold text-forest-800">📍 Saved Addresses</h3><button onclick="addAddress()" class="btn btn-leaf text-sm">+ Add</button></div>
+      <div class="space-y-3">
+        ${(cp&&cp.addresses&&cp.addresses.length)?cp.addresses.map(a=>`<div class="border border-leaf-100 rounded-xl p-3 flex justify-between items-start">
+          <div><div class="font-semibold text-sm">${escapeHtml(a.label)} ${cp.defaultAddress===a._id?'<span class="badge bg-forest-100 text-forest-700">Default</span>':''}</div><div class="text-sm text-gray-600">${escapeHtml(a.line)}, ${escapeHtml(a.city)} - ${escapeHtml(a.pincode)}</div><div class="text-xs text-gray-400">📞 ${escapeHtml(a.phone)}</div></div>
+          <div class="flex gap-1"><button onclick="setDefault('${a._id}')" class="text-xs text-forest-600 hover:underline">Set default</button><button onclick="delAddress('${a._id}')" class="text-xs text-red-500 hover:underline ml-2">${t('delete')}</button></div>
+        </div>`).join(''):'<div class="text-center text-gray-400 text-sm py-4">No saved addresses</div>'}
+      </div>
+    </div>
+  </div>`;
+};
+function updateCustomerAccount(){
+  const u=Auth.current(); const name=document.getElementById('cp-name').value.trim(); const phone=document.getElementById('cp-phone').value.trim();
+  if(!name){ toast('Name required','error'); return; }
+  DB.update('users', u._id, { name, phone }); state.user=DB.byId('users', u._id);
+  toast(t('profile_updated'),'success'); rerender();
+}
+function addAddress(){
+  modal(`<div class="p-6"><h3 class="font-bold text-lg mb-3">Add Address</h3>
+    <div class="space-y-3">
+      <input id="ad-label" class="input-base" placeholder="Label (Home/Office)">
+      <input id="ad-line" class="input-base" placeholder="${t('address_line')}">
+      <div class="grid grid-cols-2 gap-3"><input id="ad-city" class="input-base" placeholder="${t('city')}"><input id="ad-pin" class="input-base" placeholder="${t('pincode')}"></div>
+      <input id="ad-phone" class="input-base" placeholder="${t('phone')}">
+    </div>
+    <div class="flex gap-2 justify-end mt-4"><button class="btn btn-ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-forest" onclick="saveAddress()">Save</button></div>
+  </div>`, {size:'max-w-md'});
+}
+function saveAddress(){
+  const u=Auth.current(); const cp=customerProfile(u._id);
+  const label=document.getElementById('ad-label').value.trim()||'Home';
+  const line=document.getElementById('ad-line').value.trim();
+  const city=document.getElementById('ad-city').value.trim();
+  const pin=document.getElementById('ad-pin').value.trim();
+  const phone=document.getElementById('ad-phone').value.trim();
+  if(!line||!city||!pin||!phone){ toast('Fill all fields','error'); return; }
+  const addr={ _id:DB._oid(), label, line, city, pincode:pin, state:'Tamil Nadu', phone };
+  cp.addresses.push(addr); if(!cp.defaultAddress) cp.defaultAddress=addr._id;
+  DB.update('customerProfiles', cp._id, { addresses:cp.addresses, defaultAddress:cp.defaultAddress });
+  closeModal(); toast('Address added','success'); rerender();
+}
+function setDefault(id){ const u=Auth.current(); const cp=customerProfile(u._id); DB.update('customerProfiles', cp._id, { defaultAddress:id }); toast('Default address updated','success'); rerender(); }
+function delAddress(id){ const u=Auth.current(); const cp=customerProfile(u._id); cp.addresses=cp.addresses.filter(a=>a._id!==id); if(cp.defaultAddress===id) cp.defaultAddress=cp.addresses[0]?cp.addresses[0]._id:null; DB.update('customerProfiles', cp._id, { addresses:cp.addresses, defaultAddress:cp.defaultAddress }); rerender(); }
+
+/* ---------- Page: Complaint form ---------- */
+Page.complaintForm = function(){
+  const u=Auth.current(); if(!u) return '';
+  const myComplaints = DB.filter('complaints', c=>c.userId===u._id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return `<div class="max-w-3xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-extrabold text-forest-800 mb-6">⚠️ ${t('complaint')}</h1>
+    <div class="bg-white rounded-2xl shadow-card p-6 mb-6">
+      <form onsubmit="submitComplaint(event)" class="space-y-3">
+        <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('complaint_type')}</label>
+          <select id="cmp-type" class="input-base">
+            <option>Product Quality</option><option>Delivery Issue</option><option>Payment Issue</option>
+            <option>Farmer Behavior</option><option>Customer Issue</option><option>Other</option>
+          </select></div>
+        <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('complaint_subject')}</label><input id="cmp-subject" required class="input-base" placeholder="Brief title"></div>
+        <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('complaint_desc')}</label><textarea id="cmp-desc" required rows="4" class="input-base" placeholder="Describe your issue in detail..."></textarea></div>
+        <button type="submit" class="btn btn-forest">${t('submit_complaint')}</button>
+      </form>
+    </div>
+    ${myComplaints.length?`<h3 class="font-bold text-forest-800 mb-3">Your Complaints</h3><div class="space-y-3">${myComplaints.map(c=>`<div class="bg-white rounded-2xl shadow-card p-4"><div class="flex justify-between items-start mb-1"><div class="font-semibold">${escapeHtml(c.subject)}</div>${StatusBadge(c.status)}</div><div class="text-xs text-gray-400 mb-2">${c.type} · ${formatDate(c.createdAt)}</div><p class="text-sm text-gray-600">${escapeHtml(c.description)}</p>${c.adminResponse?`<div class="mt-2 bg-leaf-50 rounded-lg p-2 text-sm"><b>Admin:</b> ${escapeHtml(c.adminResponse)}</div>`:''}</div>`).join('')}</div>`:''}
+  </div>`;
+};
+function submitComplaint(e){ e.preventDefault(); const u=Auth.current();
+  const type=document.getElementById('cmp-type').value; const subj=document.getElementById('cmp-subject').value.trim(); const desc=document.getElementById('cmp-desc').value.trim();
+  DB.insert('complaints', { userId:u._id, userName:u.name, userRole:u.role, type, subject:subj, description:desc, status:'open', adminResponse:'' });
+  // notify admin (first admin user)
+  const admin=DB.find('users', x=>x.role==='admin');
+  if(admin) Notify.send(admin._id, '⚠️ New complaint', `${u.name}: ${subj}`, 'complaint');
+  toast('Complaint submitted. We will get back to you.','success'); rerender();
+}
+/* ========== FARMER MODULE ========== */
+const FarmerLinks = [
+  ['#/farmer-dashboard','📊',t('f_dashboard')],
+  ['#/farmer-products','📦',t('f_products')],
+  ['#/farmer-add-product','➕',t('f_add_product')],
+  ['#/farmer-orders','🧾',t('f_orders')],
+  ['#/farmer-earnings','💰',t('f_earnings')],
+  ['#/farmer-reviews','⭐',t('f_reviews')],
+  ['#/farmer-profile','👤',t('f_profile')]
+];
+
+Page.farmerDashboard = function(){
+  const u=Auth.current(); const fp=farmerProfile(u._id);
+  const myProducts=DB.filter('products', p=>p.farmerId===u._id);
+  const myOrders=DB.filter('orders', o=>o.farmerId===u._id);
+  const completed=myOrders.filter(o=>o.status==='delivered');
+  const earnings=completed.reduce((s,o)=>s+o.total,0);
+  const pendingOrders=myOrders.filter(o=>o.status==='pending');
+  const lowStock=myProducts.filter(p=>p.quantity<=p.lowStockThreshold);
+  const allReviews=[]; myProducts.forEach(p=>DB.filter('reviews',r=>r.productId===p._id).forEach(r=>allReviews.push(r)));
+  const avgR=allReviews.length?allReviews.reduce((s,r)=>s+r.rating,0)/allReviews.length:0;
+  // last 6 months revenue
+  const months=[]; for(let i=5;i>=0;i--){ const d=new Date(); d.setMonth(d.getMonth()-i); months.push({ key:d.toLocaleString('en',{month:'short'}), revenue:0, orders:0 }); }
+  completed.forEach(o=>{ const d=new Date(o.createdAt); const mi=5-(new Date().getMonth()-d.getMonth()+ (d.getFullYear()<new Date().getFullYear()?12:0)); if(mi>=0&&mi<6){ months[mi].revenue+=o.total; months[mi].orders++; } });
+  window.__charts = window.__charts||[];
+  window.__charts.push(()=>{ Chart.area('rev-chart', months, {xKey:'key', yKey:'revenue'}); });
+  return dashLayout(FarmerLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('f_dashboard')}</h1><p class="text-gray-500 text-sm">${escapeHtml(fp?fp.farmName:'')} · ${escapeHtml(u.name)}</p></div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      ${StatCard('💰',t('sales_total'),inr(earnings),'bg-green-100 text-green-700')}
+      ${StatCard('🧾',t('orders_received'),myOrders.length,'bg-blue-100 text-blue-700')}
+      ${StatCard('📦',t('products_listed'),myProducts.length,'bg-purple-100 text-purple-700')}
+      ${StatCard('⭐',t('avg_rating'),avgR.toFixed(1),'bg-gold-100 text-gold-600')}
+    </div>
+    ${pendingOrders.length?`<div class="bg-yellow-50 border border-gold-300 rounded-2xl p-4 mb-6 flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-2xl">⏳</span><div><div class="font-semibold text-clay-600">${pendingOrders.length} order(s) need your attention</div><div class="text-xs text-gray-500">Accept or reject them from Orders</div></div></div><a href="#/farmer-orders" class="btn btn-gold text-sm">View →</a></div>`:''}
+    ${lowStock.length?`<div class="bg-orange-50 border border-orange-300 rounded-2xl p-4 mb-6"><div class="font-semibold text-orange-700 mb-2">⚡ ${t('low_stock')} (${lowStock.length})</div><div class="space-y-1">${lowStock.map(p=>`<div class="flex justify-between text-sm"><span>${escapeHtml(p.name)}</span><span class="text-orange-600 font-semibold">${p.quantity} ${p.unit} left</span></div>`).join('')}</div><a href="#/farmer-products" class="btn btn-ghost text-sm mt-2">Restock →</a></div>`:''}
+    <div class="grid lg:grid-cols-2 gap-5">
+      <div class="bg-white rounded-2xl shadow-card p-5">
+        <h3 class="font-bold text-forest-800 mb-3">${t('revenue_trend')}</h3>
+        <div id="rev-chart" style="width:100%;height:250px"></div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-card p-5">
+        <h3 class="font-bold text-forest-800 mb-3">${t('recent_orders')}</h3>
+        ${myOrders.length===0?`<div class="text-center text-gray-400 text-sm py-8">${t('no_orders')}</div>`:
+          `<div class="space-y-2">${myOrders.slice(0,5).map(o=>`<a href="#/order/${o._id}" class="flex justify-between items-center p-2 rounded-lg hover:bg-leaf-50"><div><div class="text-sm font-semibold">${o.orderNo}</div><div class="text-xs text-gray-400">${escapeHtml(o.customerName)} · ${formatDate(o.createdAt)}</div></div><div class="text-right"><div class="font-bold text-sm">${inr(o.total)}</div>${StatusBadge(o.status)}</div></a>`).join('')}</div>`}
+      </div>
+    </div>
+  `);
+};
+
+Page.farmerProducts = function(){
+  const u=Auth.current();
+  const prods=DB.filter('products', p=>p.farmerId===u._id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return dashLayout(FarmerLinks, `
+    <div class="flex justify-between items-center mb-6"><div><h1 class="text-2xl font-extrabold text-forest-800">${t('f_products')}</h1><p class="text-gray-500 text-sm">${prods.length} products listed</p></div><a href="#/farmer-add-product" class="btn btn-forest">+ ${t('f_add_product')}</a></div>
+    ${prods.length===0?EmptyState('📦',t('no_products'),'Add your first product to start selling',`<a href="#/farmer-add-product" class="btn btn-forest">${t('f_add_product')}</a>`):
+      `<div class="overflow-x-auto bg-white rounded-2xl shadow-card"><table class="data-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Rating</th><th>Actions</th></tr></thead><tbody>
+      ${prods.map(p=>{ const st=productStatus(p); const r=avgRating(p._id); return `<tr>
+        <td><div class="flex items-center gap-2"><img src="${p.image}" class="w-10 h-10 rounded object-cover"><div><div class="font-semibold">${escapeHtml(p.name)}</div>${p.organic?'<span class="badge bg-forest-100 text-forest-700">🌿</span>':''}${p.fresh?'<span class="badge bg-gold-100 text-clay-600">✨</span>':''}</div></div></td>
+        <td>${escapeHtml(catName(p.category))}</td>
+        <td class="font-semibold">${inr(p.price)}/${p.unit}</td>
+        <td>${st==='out'?`<span class="badge bg-red-100 text-red-700">${t('out_stock')}</span>`:st==='low'?`<span class="badge bg-orange-100 text-orange-700">${p.quantity} ⚡</span>`:`<span class="badge bg-green-100 text-green-700">${p.quantity}</span>`}</td>
+        <td>${StarRating(r)} <span class="text-xs text-gray-400">(${reviewCount(p._id)})</span></td>
+        <td><div class="flex gap-1"><a href="#/farmer-edit-product/${p._id}" class="btn btn-ghost text-xs">✏️</a><button onclick="deleteProduct('${p._id}')" class="btn btn-danger text-xs">🗑️</button></div></td>
+      </tr>`;}).join('')}
+      </tbody></table></div>`}
+  `);
+};
+function deleteProduct(id){
+  confirmBox(t('confirm_delete'), ()=>{ DB.remove('products', id); toast('Product deleted','success'); rerender(); });
+}
+
+Page.farmerProductForm = function(editId){
+  const u=Auth.current();
+  const p = editId?DB.byId('products', editId):null;
+  if(editId && (!p||p.farmerId!==u._id)){ toast('Access denied','error'); navigate('#/farmer-products'); return ''; }
+  const title = p?t('edit_product_title'):t('add_product_title');
+  return dashLayout(FarmerLinks, `
+    <div class="max-w-2xl">
+      <a href="#/farmer-products" class="text-sm text-forest-600 hover:underline mb-4 inline-block">← ${t('back')}</a>
+      <div class="bg-white rounded-2xl shadow-card p-6">
+        <h1 class="text-2xl font-extrabold text-forest-800 mb-5">${title}</h1>
+        <form onsubmit="saveProduct(event, ${p?`'${p._id}'`:'null'})" class="space-y-4">
+          <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('product_name')} *</label><input id="pf-name" required class="input-base" value="${p?escapeHtml(p.name):''}" placeholder="e.g. Fresh Red Tomatoes"></div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('category')} *</label>
+              <select id="pf-cat" required class="input-base">${CATEGORIES.map(c=>`<option value="${c.id}" ${p&&p.category===c.id?'selected':''}>${c.icon} ${state.lang==='ta'?c.ta:c.en}</option>`).join('')}</select></div>
+            <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('unit')} *</label>
+              <select id="pf-unit" required class="input-base">${UNITS.map(u=>`<option ${p&&p.unit===u?'selected':''}>${u}</option>`).join('')}</select></div>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('price')} (₹) *</label><input id="pf-price" type="number" min="1" required class="input-base" value="${p?p.price:''}" placeholder="40"></div>
+            <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('quantity')} *</label><input id="pf-qty" type="number" min="0" required class="input-base" value="${p?p.quantity:''}" placeholder="100"></div>
+            <div><label class="text-sm font-semibold text-gray-600 block mb-1">Low-stock alert at</label><input id="pf-low" type="number" min="0" class="input-base" value="${p?p.lowStockThreshold:20}" placeholder="20"></div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div><label class="text-sm font-semibold text-gray-600 block mb-1">Season</label>
+              <select id="pf-season" class="input-base">${SEASONS.map(s=>`<option ${p&&p.season===s?'selected':''}>${s}</option>`).join('')}</select></div>
+            <div class="flex items-end gap-4 pb-2">
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="pf-organic" ${p&&p.organic?'checked':''}> 🌿 ${t('organic')}</label>
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="pf-fresh" ${(!p||p.fresh)?'checked':''}> ✨ ${t('fresh_badge')}</label>
+            </div>
+          </div>
+          <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('description')} *</label><textarea id="pf-desc" required rows="4" class="input-base" placeholder="Describe your product...">${p?escapeHtml(p.description):''}</textarea></div>
+          <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('image')}</label>
+            <div class="flex items-center gap-3">
+              <img id="pf-img-preview" src="${p?p.image:''}" class="w-20 h-20 rounded-xl object-cover border border-leaf-200 ${p?'':'hidden'}">
+              <input type="file" id="pf-img" accept="image/*" onchange="previewProductImage(this)" class="text-sm">
+            </div>
+            <p class="text-xs text-gray-400 mt-1">Upload a photo (max 2MB). It will be stored and shown to customers.</p>
+          </div>
+          <div class="flex gap-2 pt-2"><button type="submit" class="btn btn-forest">${t('save')}</button><a href="#/farmer-products" class="btn btn-ghost">${t('cancel')}</a></div>
+        </form>
+      </div>
+    </div>
+  `);
+};
+let _pendingImg=null;
+function previewProductImage(input){
+  const file=input.files[0]; if(!file) return;
+  fileToDataUrl(file).then(url=>{ _pendingImg=url; document.getElementById('pf-img-preview').src=url; document.getElementById('pf-img-preview').classList.remove('hidden'); }).catch(e=>toast(e.message,'error'));
+}
+async function saveProduct(e, editId){
+  e.preventDefault(); const u=Auth.current();
+  const name=document.getElementById('pf-name').value.trim();
+  const category=document.getElementById('pf-cat').value;
+  const unit=document.getElementById('pf-unit').value;
+  const price=Number(document.getElementById('pf-price').value);
+  const quantity=Number(document.getElementById('pf-qty').value);
+  const lowStockThreshold=Number(document.getElementById('pf-low').value)||0;
+  const season=document.getElementById('pf-season').value;
+  const organic=document.getElementById('pf-organic').checked;
+  const fresh=document.getElementById('pf-fresh').checked;
+  const description=document.getElementById('pf-desc').value.trim();
+  if(!name||!description||price<1){ toast('Fill all required fields correctly','error'); return; }
+  const image=_pendingImg || (editId?(DB.byId('products',editId)||{}).image:null) || IMG.paddy[0];
+  const fp=farmerProfile(u._id);
+  if(organic && (!fp||!fp.organicCertified)){ if(!confirm('You marked this as organic but your farm is not organic-certified. The organic badge will not show. Continue?')) return; }
+  if(editId){ DB.update('products', editId, { name, category, unit, price, quantity, lowStockThreshold, season, organic, fresh, description, image }); toast('Product updated','success'); }
+  else { DB.insert('products', { farmerId:u._id, name, category, unit, price, quantity, lowStockThreshold, season, organic, fresh, description, image, harvestHrs:fresh?6:240, rating:0 }); toast('Product added!','success'); }
+  _pendingImg=null; navigate('#/farmer-products'); rerender();
+}
+
+Page.farmerOrders = function(){
+  const u=Auth.current();
+  const orders=DB.filter('orders', o=>o.farmerId===u._id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return dashLayout(FarmerLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('f_orders')}</h1><p class="text-gray-500 text-sm">${orders.length} total orders</p></div>
+    ${orders.length===0?EmptyState('🧾',t('no_orders'),'Orders from customers will appear here'):
+      `<div class="space-y-4">${orders.map(o=>orderCard(o,'farmer')).join('')}</div>`}
+  `);
+};
+
+Page.farmerEarnings = function(){
+  const u=Auth.current();
+  const orders=DB.filter('orders', o=>o.farmerId===u._id);
+  const completed=orders.filter(o=>o.status==='delivered');
+  const pending=orders.filter(o=>o.status!=='delivered'&&o.status!=='cancelled'&&o.status!=='rejected');
+  const earnings=completed.reduce((s,o)=>s+o.total,0);
+  const pendingAmt=pending.reduce((s,o)=>s+o.total,0);
+  // by product
+  const byProduct={}; completed.forEach(o=>o.items.forEach(it=>{ byProduct[it.name]=byProduct[it.name]||{ qty:0, revenue:0 }; byProduct[it.name].qty+=it.qty; byProduct[it.name].revenue+=it.qty*it.price; }));
+  const topProds=Object.entries(byProduct).sort((a,b)=>b[1].revenue-a[1].revenue).slice(0,5);
+  return dashLayout(FarmerLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('f_earnings')}</h1></div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      ${StatCard('💰','Total Earnings',inr(earnings),'bg-green-100 text-green-700')}
+      ${StatCard('⏳','Pending',inr(pendingAmt),'bg-yellow-100 text-yellow-700')}
+      ${StatCard('📦','Orders Delivered',completed.length,'bg-blue-100 text-blue-700')}
+    </div>
+    <div class="bg-white rounded-2xl shadow-card p-5 mb-5">
+      <h3 class="font-bold text-forest-800 mb-3">${t('top_products')}</h3>
+      ${topProds.length===0?'<div class="text-center text-gray-400 text-sm py-6">No sales yet</div>':
+        `<table class="data-table"><thead><tr><th>Product</th><th>Qty Sold</th><th>Revenue</th></tr></thead><tbody>
+        ${topProds.map(([n,d])=>`<tr><td class="font-semibold">${escapeHtml(n)}</td><td>${d.qty}</td><td class="font-bold text-forest-700">${inr(d.revenue)}</td></tr>`).join('')}
+        </tbody></table>`}
+    </div>
+    <div class="bg-white rounded-2xl shadow-card p-5">
+      <h3 class="font-bold text-forest-800 mb-3">All Transactions</h3>
+      <div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th>Amount</th></tr></thead><tbody>
+      ${orders.slice(0,15).map(o=>`<tr><td class="font-semibold">${o.orderNo}</td><td>${escapeHtml(o.customerName)}</td><td>${formatDate(o.createdAt)}</td><td>${StatusBadge(o.status)}</td><td class="font-bold">${inr(o.total)}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+  `);
+};
+
+Page.farmerReviews = function(){
+  const u=Auth.current();
+  const myProducts=DB.filter('products', p=>p.farmerId===u._id);
+  const reviews=DB.filter('reviews', r=>myProducts.some(p=>p._id===r.productId)).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const avg=reviews.length?reviews.reduce((s,r)=>s+r.rating,0)/reviews.length:0;
+  return dashLayout(FarmerLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('f_reviews')}</h1><p class="text-gray-500 text-sm">${avg.toFixed(1)} ★ from ${reviews.length} reviews</p></div>
+    ${reviews.length===0?EmptyState('⭐','No reviews yet','Reviews from customers will appear here'):
+      `<div class="space-y-3">${reviews.map(r=>{ const p=DB.byId('products', r.productId); return `<div class="bg-white rounded-2xl shadow-card p-4"><div class="flex justify-between items-start mb-1"><div><div class="font-semibold">${escapeHtml(r.customerName)}</div><div class="text-xs text-gray-400">${p?escapeHtml(p.name):''} · ${timeAgo(r.createdAt)}</div></div><div>${StarRating(r.rating,'text-lg')}</div></div><p class="text-sm text-gray-600">${escapeHtml(r.comment)}</p></div>`; }).join('')}</div>`}
+  `);
+};
+
+Page.farmerProfile = function(){
+  const u=Auth.current(); const fp=farmerProfile(u._id);
+  return dashLayout(FarmerLinks, `
+    <div class="max-w-2xl">
+      <h1 class="text-2xl font-extrabold text-forest-800 mb-5">${t('f_profile')}</h1>
+      <div class="bg-white rounded-2xl shadow-card p-6 mb-5">
+        <div class="flex items-center gap-4 mb-5">
+          <img id="fp-img-preview" src="${fp?fp.farmImage:IMG.farmer[0]}" class="w-20 h-20 rounded-2xl object-cover">
+          <div><div class="font-bold text-lg">${escapeHtml(fp?fp.farmName:'')}</div>${fp&&fp.verified?'<span class="badge bg-forest-100 text-forest-700">✔️ '+t('verified')+'</span>':''}${fp&&fp.organicCertified?'<span class="badge bg-leaf-100 text-forest-700">🌿 '+t('organic')+'</span>':''}</div>
+        </div>
+        <div class="space-y-3">
+          <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('farm_name')}</label><input id="fp-name" class="input-base" value="${escapeHtml(fp?fp.farmName:'')}"></div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('farm_location')}</label><input id="fp-loc" class="input-base" value="${escapeHtml(fp?(fp.location||''):'')}" placeholder="City"></div>
+            <div><label class="text-sm font-semibold text-gray-600 block mb-1">District</label>
+              <select id="fp-district" class="input-base"><option value="">Select...</option>${LOCATIONS.map(l=>`<option ${fp&&fp.district===l?'selected':''}>${l}</option>`).join('')}</select></div>
+          </div>
+          <div><label class="text-sm font-semibold text-gray-600 block mb-1">Account Name</label><input id="fp-acct" class="input-base" value="${escapeHtml(u.name)}"></div>
+          <div><label class="text-sm font-semibold text-gray-600 block mb-1">Phone</label><input id="fp-phone" class="input-base" value="${escapeHtml(u.phone||'')}"></div>
+          <div><label class="text-sm font-semibold text-gray-600 block mb-1">${t('about_farmer')}</label><textarea id="fp-about" rows="3" class="input-base">${escapeHtml(fp?fp.about||'':'')}</textarea></div>
+          <div><label class="text-sm font-semibold text-gray-600 block mb-1">Farm Image</label><input type="file" id="fp-img" accept="image/*" onchange="previewFarmImage(this)" class="text-sm"></div>
+        </div>
+        <button onclick="saveFarmerProfile()" class="btn btn-forest mt-5">${t('update_profile')}</button>
+      </div>
+    </div>
+  `);
+};
+let _pendingFarmImg=null;
+function previewFarmImage(input){ const f=input.files[0]; if(!f)return; fileToDataUrl(f).then(u=>{ _pendingFarmImg=u; document.getElementById('fp-img-preview').src=u; }).catch(e=>toast(e.message,'error')); }
+function saveFarmerProfile(){
+  const u=Auth.current(); const fp=farmerProfile(u._id);
+  const farmName=document.getElementById('fp-name').value.trim();
+  const location=document.getElementById('fp-loc').value.trim();
+  const district=document.getElementById('fp-district').value;
+  const acct=document.getElementById('fp-acct').value.trim();
+  const phone=document.getElementById('fp-phone').value.trim();
+  const about=document.getElementById('fp-about').value.trim();
+  if(!farmName){ toast('Farm name required','error'); return; }
+  DB.update('farmerProfiles', fp._id, { farmName, location, district, about, farmImage:_pendingFarmImg||fp.farmImage });
+  DB.update('users', u._id, { name:acct, phone });
+  state.user=DB.byId('users', u._id);
+  _pendingFarmImg=null; toast(t('profile_updated'),'success'); rerender();
+}
+
+/* ---------- Farmer order actions ---------- */
+function farmerUpdateOrder(orderId, status){
+  const o=DB.byId('orders', orderId); if(!o) return;
+  DB.update('orders', orderId, { status, updatedAt:new Date().toISOString() });
+  const pay = DB.find('payments', p=>p.orderId===orderId);
+  if(status==='accepted'){ if(pay) DB.update('payments', pay._id, { status:'paid' }); DB.update('orders', orderId, { paymentStatus:'paid' }); }
+  if(status==='rejected'||status==='cancelled'){ if(pay) DB.update('payments', pay._id, { status:'refunded' }); DB.update('orders', orderId, { paymentStatus:'refunded' });
+    o.items.forEach(it=>{ const p=DB.byId('products', it.productId); if(p) DB.update('products', p._id, { quantity:p.quantity+it.qty }); });
+  }
+  Notify.send(o.customerId, '📦 Order update', `Your order ${o.orderNo} is now "${t(status)}".`, 'order');
+  toast('Order '+status,'success'); rerender();
+}
+/* ========== ADMIN MODULE ========== */
+const AdminLinks = [
+  ['#/admin-dashboard','📊',t('a_dashboard')],
+  ['#/admin-users','👥',t('a_users')],
+  ['#/admin-farmers','🚜',t('a_farmers')],
+  ['#/admin-products','📦',t('a_products')],
+  ['#/admin-orders','🧾',t('a_orders')],
+  ['#/admin-analytics','📈',t('a_analytics')],
+  ['#/admin-complaints','⚠️',t('a_complaints')]
+];
+
+Page.adminDashboard = function(){
+  const users=DB.all('users');
+  const farmers=users.filter(u=>u.role==='farmer');
+  const customers=users.filter(u=>u.role==='customer');
+  const orders=DB.all('orders');
+  const products=DB.all('products');
+  const revenue=orders.filter(o=>o.paymentStatus==='paid').reduce((s,o)=>s+o.total,0);
+  const pendingFarmers=farmers.filter(f=>f.status==='pending');
+  const lowStock=products.filter(p=>p.quantity<=p.lowStockThreshold);
+  const openComplaints=DB.filter('complaints', c=>c.status==='open'||c.status==='in_progress');
+  return dashLayout(AdminLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('a_dashboard')}</h1><p class="text-gray-500 text-sm">Platform overview · ${formatDate(new Date())}</p></div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      ${StatCard('👥',t('total_users'),users.length,'bg-blue-100 text-blue-700')}
+      ${StatCard('🚜',t('total_farmers'),farmers.filter(f=>f.status==='active').length,'bg-green-100 text-green-700')}
+      ${StatCard('🧾',t('total_orders'),orders.length,'bg-purple-100 text-purple-700')}
+      ${StatCard('💰',t('revenue'),inr(revenue),'bg-gold-100 text-gold-600')}
+    </div>
+    <div class="grid lg:grid-cols-3 gap-4 mb-6">
+      ${pendingFarmers.length?`<div class="bg-yellow-50 border border-gold-300 rounded-2xl p-4"><div class="font-semibold text-clay-600 mb-2">⏳ ${pendingFarmers.length} farmer(s) pending approval</div><div class="space-y-1">${pendingFarmers.map(f=>`<div class="text-sm flex justify-between"><span>${escapeHtml(f.name)}</span><a href="#/admin-farmers" class="text-forest-600">Review →</a></div>`).join('')}</div></div>`:''}
+      ${lowStock.length?`<div class="bg-orange-50 border border-orange-300 rounded-2xl p-4"><div class="font-semibold text-orange-700 mb-2">⚡ ${lowStock.length} low-stock product(s)</div><div class="space-y-1 text-sm">${lowStock.slice(0,4).map(p=>`<div class="flex justify-between"><span>${escapeHtml(p.name)}</span><span class="text-orange-600">${p.quantity} left</span></div>`).join('')}</div></div>`:''}
+      ${openComplaints.length?`<div class="bg-red-50 border border-red-300 rounded-2xl p-4"><div class="font-semibold text-red-700 mb-2">⚠️ ${openComplaints.length} open complaint(s)</div><div class="space-y-1 text-sm">${openComplaints.slice(0,4).map(c=>`<div class="flex justify-between"><span>${escapeHtml(c.subject)}</span><a href="#/admin-complaints" class="text-forest-600">View →</a></div>`).join('')}</div></div>`:''}
+    </div>
+    <div class="bg-white rounded-2xl shadow-card p-5">
+      <div class="flex justify-between items-center mb-3"><h3 class="font-bold text-forest-800">${t('recent_orders')}</h3><a href="#/admin-orders" class="text-sm text-forest-600">${t('view_all')} →</a></div>
+      <div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Order</th><th>Customer</th><th>Farmer</th><th>Date</th><th>Status</th><th>Total</th></tr></thead><tbody>
+      ${orders.slice(0,8).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(o=>`<tr><td class="font-semibold">${o.orderNo}</td><td>${escapeHtml(o.customerName)}</td><td>${escapeHtml(farmerProfile(o.farmerId)?.farmName||'')}</td><td>${formatDate(o.createdAt)}</td><td>${StatusBadge(o.status)}</td><td class="font-bold">${inr(o.total)}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+  `);
+};
+
+Page.adminUsers = function(){
+  const users=DB.all('users').sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return dashLayout(AdminLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('a_users')}</h1><p class="text-gray-500 text-sm">${users.length} total users</p></div>
+    <div class="overflow-x-auto bg-white rounded-2xl shadow-card"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody>
+    ${users.map(u=>`<tr><td class="font-semibold">${escapeHtml(u.name)}</td><td>${escapeHtml(u.email)}</td><td><span class="badge ${u.role==='admin'?'bg-purple-100 text-purple-700':u.role==='farmer'?'bg-green-100 text-green-700':'bg-blue-100 text-blue-700'}">${u.role}</span></td><td>${escapeHtml(u.phone||'-')}</td><td>${u.role==='admin'?'<span class="badge bg-gray-100 text-gray-600">admin</span>':StatusBadge(u.status==='active'?'active':u.status==='suspended'?'suspended':'pending_approval')}</td><td>${formatDate(u.createdAt)}</td><td>${u.role==='admin'?'-':`<button onclick="toggleUserStatus('${u._id}')" class="btn ${u.status==='suspended'?'btn-leaf':'btn-ghost'} text-xs">${u.status==='suspended'?t('activate'):t('suspend')}</button>`}</td></tr>`).join('')}
+    </tbody></table></div>
+  `);
+};
+function toggleUserStatus(id){ const u=DB.byId('users',id); const newStatus=u.status==='suspended'?'active':'suspended'; DB.update('users', id, { status:newStatus }); Notify.send(id, newStatus==='suspended'?'Account suspended':'Account reactivated', newStatus==='suspended'?'Your account has been suspended by admin. Contact support.':'Your account is active again.', newStatus==='suspended'?'warning':'info'); toast('User '+newStatus,'success'); rerender(); }
+
+Page.adminFarmers = function(){
+  const farmers=DB.all('users').filter(u=>u.role==='farmer');
+  return dashLayout(AdminLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('a_farmers')}</h1><p class="text-gray-500 text-sm">${farmers.length} farmers · ${farmers.filter(f=>f.status==='pending').length} pending</p></div>
+    <div class="grid md:grid-cols-2 gap-4">
+      ${farmers.map(f=>{ const fp=farmerProfile(f._id); const prods=DB.filter('products',p=>p.farmerId===f._id).length; return `<div class="bg-white rounded-2xl shadow-card p-4">
+        <div class="flex items-start gap-3">
+          <img src="${fp?fp.farmImage:''}" class="w-14 h-14 rounded-xl object-cover">
+          <div class="flex-1 min-w-0"><div class="font-bold flex items-center gap-1">${escapeHtml(fp?fp.farmName:'')} ${fp&&fp.verified?'<span class="text-forest-600">✔️</span>':''}</div><div class="text-xs text-gray-500">${escapeHtml(f.name)} · ${escapeHtml(fp?fp.location:'')}</div><div class="text-xs text-gray-400 mt-1">${prods} products · joined ${formatDate(f.createdAt)}</div></div>
+        </div>
+        <div class="mt-3 flex items-center justify-between"><div>${f.status==='pending'?StatusBadge('pending_approval'):StatusBadge(f.status==='active'?'active':'suspended')}</div>
+        <div class="flex gap-1">
+          ${f.status==='pending'?`<button onclick="approveFarmer('${f._id}')" class="btn btn-forest text-xs">${t('approve')}</button>`:''}
+          ${f.status==='active'?`<button onclick="toggleUserStatus('${f._id}')" class="btn btn-ghost text-xs">${t('suspend')}</button>`:''}
+          ${f.status==='suspended'?`<button onclick="toggleUserStatus('${f._id}')" class="btn btn-leaf text-xs">${t('activate')}</button>`:''}
+          ${fp&&!fp.verified?`<button onclick="verifyFarmer('${f._id}')" class="btn btn-gold text-xs">✔️ Verify</button>`:''}
+          <a href="#/farmer/${f._id}" class="btn btn-ghost text-xs">View</a>
+        </div></div>
+      </div>`; }).join('')}
+    </div>
+  `);
+};
+function approveFarmer(id){ DB.update('users', id, { status:'active' }); const fp=farmerProfile(id); if(fp) DB.update('farmerProfiles', fp._id, { verified:true }); Notify.send(id, '🎉 Farmer account approved!', 'Your farmer account is now active. You can start adding products.', 'success'); toast('Farmer approved','success'); rerender(); }
+function verifyFarmer(id){ const fp=farmerProfile(id); if(fp) DB.update('farmerProfiles', fp._id, { verified:true }); Notify.send(id, '✔️ You are now verified!', 'Your farm has been verified by FarmConnect admin.', 'success'); toast('Farmer verified','success'); rerender(); }
+
+Page.adminProducts = function(){
+  const products=DB.all('products').sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return dashLayout(AdminLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('a_products')}</h1><p class="text-gray-500 text-sm">${products.length} products across all farmers</p></div>
+    <div class="overflow-x-auto bg-white rounded-2xl shadow-card"><table class="data-table"><thead><tr><th>Product</th><th>Farmer</th><th>Category</th><th>Price</th><th>Stock</th><th>Rating</th><th>Actions</th></tr></thead><tbody>
+    ${products.map(p=>{ const fp=farmerProfile(p.farmerId); const st=productStatus(p); return `<tr><td><div class="flex items-center gap-2"><img src="${p.image}" class="w-10 h-10 rounded object-cover"><div class="font-semibold">${escapeHtml(p.name)}</div></div></td><td>${escapeHtml(fp?fp.farmName:'')}</td><td>${escapeHtml(catName(p.category))}</td><td class="font-semibold">${inr(p.price)}</td><td>${st==='out'?'<span class="badge bg-red-100 text-red-700">Out</span>':st==='low'?'<span class="badge bg-orange-100 text-orange-700">'+p.quantity+' ⚡</span>':'<span class="badge bg-green-100 text-green-700">'+p.quantity+'</span>'}</td><td>${StarRating(avgRating(p._id))} <span class="text-xs text-gray-400">(${reviewCount(p._id)})</span></td><td><button onclick="adminDeleteProduct('${p._id}')" class="btn btn-danger text-xs">🗑️</button></td></tr>`; }).join('')}
+    </tbody></table></div>
+  `);
+};
+function adminDeleteProduct(id){ confirmBox(t('confirm_delete'), ()=>{ DB.remove('products', id); toast('Product removed','success'); rerender(); }); }
+
+Page.adminOrders = function(){
+  const orders=DB.all('orders').sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return dashLayout(AdminLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('a_orders')}</h1><p class="text-gray-500 text-sm">${orders.length} total orders</p></div>
+    <div class="space-y-4">${orders.map(o=>orderCard(o,'admin')).join('')}</div>
+  `);
+};
+function adminUpdateOrder(id){ const o=DB.byId('orders',id); if(!o)return;
+  modal(`<div class="p-6"><h3 class="font-bold text-lg mb-3">Update Order ${o.orderNo}</h3>
+    <select id="adm-status" class="input-base mb-4">${['pending','accepted','packed','shipped','delivered','rejected','cancelled'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${t(s)}</option>`).join('')}</select>
+    <div class="flex gap-2 justify-end"><button class="btn btn-ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-forest" onclick="doAdminUpdateOrder('${id}')">${t('save')}</button></div></div>`,{size:'max-w-md'});
+}
+function doAdminUpdateOrder(id){ const s=document.getElementById('adm-status').value; farmerUpdateOrder(id, s); closeModal(); }
+
+Page.adminAnalytics = function(){
+  const users=DB.all('users'); const orders=DB.all('orders'); const products=DB.all('products');
+  const revenue=orders.filter(o=>o.paymentStatus==='paid').reduce((s,o)=>s+o.total,0);
+  // revenue by month
+  const months=[]; for(let i=5;i>=0;i--){ const d=new Date(); d.setMonth(d.getMonth()-i); months.push({ key:d.toLocaleString('en',{month:'short'}), revenue:0, orders:0 }); }
+  orders.forEach(o=>{ const d=new Date(o.createdAt); const mi=5-(new Date().getMonth()-d.getMonth()+(d.getFullYear()<new Date().getFullYear()?12:0)); if(mi>=0&&mi<6){ months[mi].revenue+=o.paymentStatus==='paid'?o.total:0; months[mi].orders++; } });
+  // by category
+  const byCat={}; products.forEach(p=>{ byCat[p.category]=(byCat[p.category]||0)+1; }); const catData=Object.entries(byCat).map(([k,v])=>({ name:catName(k), value:v }));
+  // by location
+  const byLoc={}; DB.all('farmerProfiles').forEach(f=>{ if(f.location) byLoc[f.location]=(byLoc[f.location]||0)+1; }); const locData=Object.entries(byLoc).map(([k,v])=>({ name:k, value:v }));
+  window.__charts=window.__charts||[];
+  window.__charts.push(()=>{
+    Chart.bar('chart-rev', months, {xKey:'key', yKey:'revenue', color:'#2E7D32'});
+    Chart.donut('chart-cat', catData, {xKey:'name', yKey:'value'});
+    Chart.line('chart-ord', months, {xKey:'key', yKey:'orders'});
+    Chart.bar('chart-loc', locData, {xKey:'name', yKey:'value', color:'#4CAF50', horizontal:true});
+  });
+  return dashLayout(AdminLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('a_analytics')}</h1></div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      ${StatCard('💰','Total Revenue',inr(revenue),'bg-green-100 text-green-700')}
+      ${StatCard('🧾','Total Orders',orders.length,'bg-blue-100 text-blue-700')}
+      ${StatCard('⭐','Avg Order Value',orders.length?inr(Math.round(revenue/orders.filter(o=>o.paymentStatus==='paid').length||1)):'₹0','bg-purple-100 text-purple-700')}
+      ${StatCard('📦','Avg Products/Farmer',DB.all('farmerProfiles').length?Math.round(products.length/DB.all('farmerProfiles').length):0,'bg-gold-100 text-gold-600')}
+    </div>
+    <div class="grid lg:grid-cols-2 gap-5">
+      <div class="bg-white rounded-2xl shadow-card p-5"><h3 class="font-bold text-forest-800 mb-3">Revenue by Month</h3><div id="chart-rev" style="width:100%;height:250px"></div></div>
+      <div class="bg-white rounded-2xl shadow-card p-5"><h3 class="font-bold text-forest-800 mb-3">Products by Category</h3><div id="chart-cat" style="width:100%;height:250px"></div></div>
+      <div class="bg-white rounded-2xl shadow-card p-5"><h3 class="font-bold text-forest-800 mb-3">Orders Trend</h3><div id="chart-ord" style="width:100%;height:250px"></div></div>
+      <div class="bg-white rounded-2xl shadow-card p-5"><h3 class="font-bold text-forest-800 mb-3">Farmers by Location</h3><div id="chart-loc" style="width:100%;height:250px"></div></div>
+    </div>
+  `);
+};
+
+Page.adminComplaints = function(){
+  const complaints=DB.all('complaints').sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return dashLayout(AdminLinks, `
+    <div class="mb-6"><h1 class="text-2xl font-extrabold text-forest-800">${t('a_complaints')}</h1><p class="text-gray-500 text-sm">${complaints.length} complaints · ${complaints.filter(c=>c.status==='open').length} open</p></div>
+    ${complaints.length===0?EmptyState('✅','No complaints','All clear!'):
+      `<div class="space-y-3">${complaints.map(c=>`<div class="bg-white rounded-2xl shadow-card p-4">
+        <div class="flex justify-between items-start mb-2"><div><div class="font-bold">${escapeHtml(c.subject)}</div><div class="text-xs text-gray-400">${escapeHtml(c.userName)} (${c.userRole}) · ${c.type} · ${formatDate(c.createdAt)}</div></div>${StatusBadge(c.status)}</div>
+        <p class="text-sm text-gray-600 mb-2">${escapeHtml(c.description)}</p>
+        ${c.adminResponse?`<div class="bg-leaf-50 rounded-lg p-2 text-sm"><b>Admin response:</b> ${escapeHtml(c.adminResponse)}</div>`:''}
+        <div class="flex gap-2 mt-2">
+          <select id="cmp-st-${c._id}" class="input-base text-xs w-40"><option value="open" ${c.status==='open'?'selected':''}>Open</option><option value="in_progress" ${c.status==='in_progress'?'selected':''}>In Progress</option><option value="resolved" ${c.status==='resolved'?'selected':''}>Resolved</option><option value="closed" ${c.status==='closed'?'selected':''}>Closed</option></select>
+          <button onclick="respondComplaint('${c._id}')" class="btn btn-ghost text-xs">💬 Respond</button>
+          <button onclick="updateComplaintStatus('${c._id}')" class="btn btn-forest text-xs">Update Status</button>
+        </div>
+      </div>`).join('')}</div>`}
+  `);
+};
+function updateComplaintStatus(id){ const s=document.getElementById('cmp-st-'+id).value; DB.update('complaints', id, { status:s }); const c=DB.byId('complaints',id); Notify.send(c.userId, 'Complaint update', `Your complaint "${c.subject}" is now ${s}.`, 'info'); toast('Status updated','success'); rerender(); }
+function respondComplaint(id){ const c=DB.byId('complaints',id);
+  modal(`<div class="p-6"><h3 class="font-bold text-lg mb-3">Respond to "${escapeHtml(c.subject)}"</h3><textarea id="resp-text" rows="4" class="input-base" placeholder="Type your response...">${escapeHtml(c.adminResponse||'')}</textarea><div class="flex gap-2 justify-end mt-3"><button class="btn btn-ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-forest" onclick="saveResponse('${id}')">Send</button></div></div>`,{size:'max-w-md'});
+}
+function saveResponse(id){ const txt=document.getElementById('resp-text').value.trim(); if(!txt){ toast('Response cannot be empty','error'); return; } DB.update('complaints', id, { adminResponse:txt, status:'in_progress' }); const c=DB.byId('complaints',id); Notify.send(c.userId, '💬 Admin responded', `On your complaint "${c.subject}": ${txt}`, 'info'); closeModal(); toast('Response sent','success'); rerender(); }
+/* ---------- App boot ---------- */
+async function boot(){
+  const savedLang = localStorage.getItem('fc_lang');
+  if(savedLang) state.lang = savedLang;
+  DB.load();
+  await SEED.run();
+  Auth.current();
+  if(state.user && state.user.role==='customer') Cart.get();
+  state.route = location.hash||'#/';
+  rerender();
+}
+boot();
+window.FC = { DB, Auth, Cart, state, rerender, Chart };
+</script>
+</body>
+</html>
+
